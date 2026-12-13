@@ -19,6 +19,8 @@ import org.jetbrains.annotations.Nullable;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
@@ -57,7 +59,7 @@ public class ConfigSyncUtils
 				
 				return () -> e.setSyncedValue(v);
 			},
-			DoubleArgumentType::doubleArg,
+			DoubleArgument::doubleArg,
 			DoubleArgumentType::getDouble
 		));
 		CODECS.put("boolean", new ConfigEntryCodec<Boolean>(
@@ -68,7 +70,7 @@ public class ConfigSyncUtils
 				
 				return () -> e.setSyncedValue(v);
 			},
-			BoolArgumentType::bool,
+			BooleanArgument::bool,
 			BoolArgumentType::getBool
 		));
 		CODECS.put("string_list", new ConfigEntryCodec<List<String>>(

@@ -16,7 +16,7 @@ import virtuoel.pehkui.util.ScaleUtils;
 @Mixin(VillagerMakeLove.class)
 public class VillagerBreedTaskMixin
 {
-	@Inject(method = "breed(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/Villager;Lnet/minecraft/world/entity/npc/Villager;)Ljava/util/Optional;", at = @At(value = "INVOKE", shift = Shift.BEFORE, target = "Lnet/minecraft/server/level/ServerLevel;spawnEntityAndPassengers(Lnet/minecraft/world/entity/Entity;)V"))
+	@Inject(method = "breed(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/villager/Villager;Lnet/minecraft/world/entity/npc/villager/Villager;)Ljava/util/Optional;", at = @At(value = "INVOKE", shift = Shift.BEFORE, target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntityWithPassengers(Lnet/minecraft/world/entity/Entity;)V"))
 	private void pehkui$createChild(ServerLevel serverWorld, Villager villagerEntity, Villager villagerEntity2, CallbackInfoReturnable<Optional<Villager>> info, @Local(ordinal = 2) Villager child)
 	{
 		ScaleUtils.loadAverageScales(child, villagerEntity, villagerEntity2);

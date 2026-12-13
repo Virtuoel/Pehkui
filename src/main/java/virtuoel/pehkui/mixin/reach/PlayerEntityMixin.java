@@ -11,8 +11,8 @@ import virtuoel.pehkui.util.ScaleUtils;
 @Mixin(Player.class)
 public abstract class PlayerEntityMixin
 {
-	@ModifyExpressionValue(method = "attack", at = @At(value = "CONSTANT", args = "doubleValue=9.0F"))
-	private double pehkui$attack$distance(double value)
+	@ModifyExpressionValue(method = "doSweepAttack", at = @At(value = "CONSTANT", args = "doubleValue=9.0"))
+	private double pehkui$doSweepAttack$distance(double value)
 	{
 		final float scale = ScaleUtils.getEntityReachScale((Entity) (Object) this);
 		

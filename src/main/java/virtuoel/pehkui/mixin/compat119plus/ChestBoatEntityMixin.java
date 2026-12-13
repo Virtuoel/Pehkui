@@ -5,10 +5,10 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.boat.ChestBoat;
+import net.minecraft.world.entity.vehicle.boat.AbstractChestBoat;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(ChestBoat.class)
+@Mixin(AbstractChestBoat.class)
 public abstract class ChestBoatEntityMixin
 {
 	@ModifyReturnValue(method = "getSinglePassengerXOffset", at = @At("RETURN"))

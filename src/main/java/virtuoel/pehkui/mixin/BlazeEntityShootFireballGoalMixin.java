@@ -15,7 +15,7 @@ public abstract class BlazeEntityShootFireballGoalMixin
 {
 	@Shadow @Final Blaze blaze;
 	
-	@ModifyArg(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;spawnEntity(Lnet/minecraft/world/entity/Entity;)Z"))
+	@ModifyArg(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
 	private Entity pehkui$tick$spawnEntity(Entity entity)
 	{
 		final float scale = ScaleUtils.getBoundingBoxHeightScale(blaze);

@@ -12,7 +12,7 @@ import virtuoel.pehkui.util.ScaleUtils;
 @Mixin(Shulker.class)
 public class ShulkerEntityMixin
 {
-	@ModifyReturnValue(method = "calculateBoundingBox", at = @At("RETURN"))
+	@ModifyReturnValue(method = "makeBoundingBox(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/AABB;", at = @At("RETURN"))
 	private AABB pehkui$calculateBoundingBox(AABB box)
 	{
 		final Shulker entity = (Shulker) (Object) this;

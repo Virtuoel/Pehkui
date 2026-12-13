@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.MixinEnvironment;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -65,7 +66,7 @@ public class DebugCommand
 				.then(Commands.literal("debug")
 					.then(Commands.literal("delete_scale_data")
 						.then(Commands.literal("uuid")
-							.then(Commands.argument("uuid", StringArgumentType.string())
+							.then(Commands.argument("uuid", StringArgument.string())
 								.executes(context ->
 								{
 									final String uuidString = StringArgumentType.getString(context, "uuid");
@@ -85,7 +86,7 @@ public class DebugCommand
 							)
 						)
 						.then(Commands.literal("username")
-							.then(Commands.argument("username", StringArgumentType.string())
+							.then(Commands.argument("username", StringArgument.string())
 								.executes(context ->
 								{
 									MARKED_USERNAMES.add(StringArgumentType.getString(context, "username").toLowerCase(Locale.ROOT));

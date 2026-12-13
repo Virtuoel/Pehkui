@@ -11,7 +11,7 @@ import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.animal.fox.Fox;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(targets = "net.minecraft.world.entity.animal.Fox$FoxBreedGoal")
+@Mixin(targets = "net.minecraft.world.entity.animal.fox.Fox$FoxBreedGoal")
 public abstract class FoxEntityMateGoalMixin extends BreedGoal
 {
 	private FoxEntityMateGoalMixin()
@@ -19,7 +19,7 @@ public abstract class FoxEntityMateGoalMixin extends BreedGoal
 		super(null, 0);
 	}
 	
-	@Inject(method = "breed()V", at = @At(value = "INVOKE", shift = Shift.BEFORE, target = "Lnet/minecraft/server/level/ServerLevel;spawnEntityAndPassengers(Lnet/minecraft/world/entity/Entity;)V"))
+	@Inject(method = "breed()V", at = @At(value = "INVOKE", shift = Shift.BEFORE, target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntityWithPassengers(Lnet/minecraft/world/entity/Entity;)V"))
 	private void pehkui$breed(CallbackInfo info, @Local Fox foxEntity)
 	{
 		ScaleUtils.loadAverageScales(foxEntity, this.animal, this.partner);

@@ -1,28 +1,29 @@
 package virtuoel.pehkui.mixin.client.compat120plus;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.world.entity.player.Player;
 import virtuoel.pehkui.util.ScaleRenderUtils;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(Gui.class)
+@Mixin(Hud.class)
 public abstract class InGameHudMixin
 {
 	@Shadow
-	abstract Player getCameraPlayer();
+	abstract @Nullable Player getCameraPlayer();
 	
-	@Shadow @Final @Mutable
-	Minecraft minecraft;
+	@Shadow @Final
+	private Minecraft minecraft;
 	
-	@ModifyArg(method = "renderPlayerHealth", index = 0, at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F"))
-	private float pehkui$renderStatusBars(float value)
+	@ModifyArg(method = "extractPlayerHealth", index = 0, at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F"))
+	private float pehkui$extractPlayerHealth$maxHealth(float value)
 	{
 		final float healthScale = ScaleUtils.getHealthScale(getCameraPlayer(), ScaleRenderUtils.getTickDelta(minecraft));
 		

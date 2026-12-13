@@ -10,7 +10,7 @@ import virtuoel.pehkui.util.ScaleUtils;
 @Mixin(value = ItemEntity.class, priority = 1010)
 public class ItemEntityMixin
 {
-	@ModifyArg(method = "tryMerge", index = 1, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getEntitiesOfClass(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;"))
+	@ModifyArg(method = "mergeWithNeighbours", index = 1, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getEntitiesOfClass(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;"))
 	private AABB pehkui$tryMerge$box(AABB box)
 	{
 		final ItemEntity self = (ItemEntity) (Object) this;

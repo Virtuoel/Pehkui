@@ -11,6 +11,10 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -73,7 +77,7 @@ public class ScaleCommand
 		builder
 			.then(ScaleOperationArgumentType.argument("operation")
 				.then(ScaleTypeArgumentType.argument("scale_type")
-					.then(Commands.argument("value", FloatArgumentType.floatArg())
+					.then(Commands.argument("value", FloatArgument.floatArg())
 						.then(Commands.argument("targets", EntityArgument.entities())
 							.executes(context ->
 							{
@@ -105,7 +109,7 @@ public class ScaleCommand
 						})
 					)
 				)
-				.then(Commands.argument("value", FloatArgumentType.floatArg())
+				.then(Commands.argument("value", FloatArgument.floatArg())
 					.then(Commands.argument("targets", EntityArgument.entities())
 						.executes(context ->
 						{
@@ -145,9 +149,9 @@ public class ScaleCommand
 			.then(Commands.literal("randomize")
 				.then(ScaleTypeArgumentType.argument("scale_type")
 					.then(ScaleOperationArgumentType.argument("minOperation")
-						.then(Commands.argument("minValue", FloatArgumentType.floatArg())
+						.then(Commands.argument("minValue", FloatArgument.floatArg())
 							.then(ScaleOperationArgumentType.argument("maxOperation")
-								.then(Commands.argument("maxValue", FloatArgumentType.floatArg())
+								.then(Commands.argument("maxValue", FloatArgument.floatArg())
 									.then(Commands.argument("targets", EntityArgument.entities())
 										.executes(context ->
 										{
@@ -224,7 +228,7 @@ public class ScaleCommand
 			.then(Commands.literal("get")
 				.then(ScaleTypeArgumentType.argument("scale_type")
 					.then(Commands.argument("entity", EntityArgument.entity())
-						.then(Commands.argument("scalingFactor", FloatArgumentType.floatArg())
+						.then(Commands.argument("scalingFactor", FloatArgument.floatArg())
 							.executes(context ->
 							{
 								final ScaleType type = ScaleTypeArgumentType.getScaleTypeArgument(context, "scale_type");
@@ -244,7 +248,7 @@ public class ScaleCommand
 							return (int) scale;
 						})
 					)
-					.then(Commands.argument("scalingFactor", FloatArgumentType.floatArg())
+					.then(Commands.argument("scalingFactor", FloatArgument.floatArg())
 						.executes(context ->
 						{
 							final ScaleType type = ScaleTypeArgumentType.getScaleTypeArgument(context, "scale_type");
@@ -264,7 +268,7 @@ public class ScaleCommand
 						return (int) scale;
 					})
 				)
-				.then(Commands.argument("scalingFactor", FloatArgumentType.floatArg())
+				.then(Commands.argument("scalingFactor", FloatArgument.floatArg())
 					.executes(context ->
 					{
 						final float scale = ScaleTypes.BASE.getScaleData(context.getSource().getEntityOrException()).getBaseScale();
@@ -275,7 +279,7 @@ public class ScaleCommand
 					})
 				)
 				.then(Commands.argument("entity", EntityArgument.entity())
-					.then(Commands.argument("scalingFactor", FloatArgumentType.floatArg())
+					.then(Commands.argument("scalingFactor", FloatArgument.floatArg())
 						.executes(context ->
 						{
 							final float scale = ScaleTypes.BASE.getScaleData(EntityArgument.getEntity(context, "entity")).getBaseScale();
@@ -311,7 +315,7 @@ public class ScaleCommand
 			.then(Commands.literal("compute")
 				.then(ScaleTypeArgumentType.argument("scale_type")
 					.then(Commands.argument("entity", EntityArgument.entity())
-						.then(Commands.argument("scalingFactor", FloatArgumentType.floatArg())
+						.then(Commands.argument("scalingFactor", FloatArgument.floatArg())
 							.executes(context ->
 							{
 								final ScaleType type = ScaleTypeArgumentType.getScaleTypeArgument(context, "scale_type");
@@ -331,7 +335,7 @@ public class ScaleCommand
 							return (int) scale;
 						})
 					)
-					.then(Commands.argument("scalingFactor", FloatArgumentType.floatArg())
+					.then(Commands.argument("scalingFactor", FloatArgument.floatArg())
 						.executes(context ->
 						{
 							final ScaleType type = ScaleTypeArgumentType.getScaleTypeArgument(context, "scale_type");
@@ -554,7 +558,7 @@ public class ScaleCommand
 			.then(Commands.literal("delay")
 				.then(Commands.literal("set")
 					.then(ScaleTypeArgumentType.argument("scale_type")
-						.then(Commands.argument("ticks", IntegerArgumentType.integer())
+						.then(Commands.argument("ticks", IntegerArgument.integer())
 							.then(Commands.argument("targets", EntityArgument.entities())
 								.executes(context ->
 								{
@@ -584,7 +588,7 @@ public class ScaleCommand
 							})
 						)
 					)
-					.then(Commands.argument("ticks", IntegerArgumentType.integer())
+					.then(Commands.argument("ticks", IntegerArgument.integer())
 						.then(Commands.argument("targets", EntityArgument.entities())
 							.executes(context ->
 							{
@@ -855,7 +859,7 @@ public class ScaleCommand
 			.then(Commands.literal("persist")
 				.then(Commands.literal("set")
 					.then(ScaleTypeArgumentType.argument("scale_type")
-						.then(Commands.argument("enabled", BoolArgumentType.bool())
+						.then(Commands.argument("enabled", BooleanArgument.bool())
 							.then(Commands.argument("targets", EntityArgument.entities())
 								.executes(context ->
 								{
@@ -885,7 +889,7 @@ public class ScaleCommand
 							})
 						)
 					)
-					.then(Commands.argument("enabled", BoolArgumentType.bool())
+					.then(Commands.argument("enabled", BooleanArgument.bool())
 						.then(Commands.argument("targets", EntityArgument.entities())
 							.executes(context ->
 							{
@@ -1010,7 +1014,7 @@ public class ScaleCommand
 									NbtPathArgument.getPath(context, "path")
 								)
 							)
-							.then(Commands.argument("scale", DoubleArgumentType.doubleArg())
+							.then(Commands.argument("scale", DoubleArgument.doubleArg())
 								.executes(context ->
 									DataCommandInvoker.Scaled.callGetNumeric(
 										context.getSource(),

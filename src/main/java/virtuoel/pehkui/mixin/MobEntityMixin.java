@@ -14,14 +14,6 @@ import virtuoel.pehkui.util.ScaleUtils;
 @Mixin(Mob.class)
 public abstract class MobEntityMixin
 {
-	@ModifyExpressionValue(method = "doHurtTarget(Lnet/minecraft/world/entity/Entity;)Z", at = @At(value = "CONSTANT", args = "floatValue=0.5F"))
-	private float pehkui$tryAttack$knockback(float value)
-	{
-		final float scale = ScaleUtils.getKnockbackScale((Entity) (Object) this);
-		
-		return scale != 1.0F ? scale * value : value;
-	}
-	
 	@WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;inflate(DDD)Lnet/minecraft/world/phys/AABB;"))
 	private AABB pehkui$tickMovement$expand(AABB obj, double x, double y, double z, Operation<AABB> original)
 	{

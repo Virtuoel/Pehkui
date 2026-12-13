@@ -9,11 +9,11 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.phys.AABB;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(Boat.class)
+@Mixin(AbstractBoat.class)
 public abstract class BoatEntityMixin
 {
 	@WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;inflate(DDD)Lnet/minecraft/world/phys/AABB;"))
@@ -68,7 +68,7 @@ public abstract class BoatEntityMixin
 		return value;
 	}
 	
-	@ModifyExpressionValue(method = "updateVelocity", at = @At(value = "CONSTANT", args = "doubleValue=-7.0E-4D"))
+	@ModifyExpressionValue(method = "floatBoat", at = @At(value = "CONSTANT", args = "doubleValue=-7.0E-4D"))
 	private double pehkui$updateVelocity$sinking(double value)
 	{
 		final float scale = ScaleUtils.getMotionScale((Entity) (Object) this);

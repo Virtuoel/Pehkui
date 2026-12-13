@@ -15,13 +15,13 @@ import virtuoel.pehkui.util.ScaleUtils;
 @Mixin(LlamaSpit.class)
 public class LlamaSpitEntityMixin
 {
-	@Inject(at = @At("RETURN"), method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/animal/horse/Llama;)V")
+	@Inject(at = @At("RETURN"), method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/animal/equine/Llama;)V")
 	private void pehkui$construct(Level world, Llama owner, CallbackInfo info)
 	{
 		ScaleUtils.setScaleOfProjectile((Entity) (Object) this, owner);
 	}
 	
-	@ModifyExpressionValue(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/animal/horse/Llama;)V", at = @At(value = "CONSTANT", args = "doubleValue=0.10000000149011612D"))
+	@ModifyExpressionValue(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/animal/equine/Llama;)V", at = @At(value = "CONSTANT", args = "doubleValue=0.10000000149011612D"))
 	private double pehkui$construct$eyeOffset(double value, Level world, Llama owner)
 	{
 		final float scale = ScaleUtils.getEyeHeightScale(owner);
@@ -29,7 +29,7 @@ public class LlamaSpitEntityMixin
 		return scale != 1.0F ? value * scale : value;
 	}
 	
-	@ModifyExpressionValue(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/animal/horse/Llama;)V", at = @At(value = "CONSTANT", args = "floatValue=1.0F"))
+	@ModifyExpressionValue(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/animal/equine/Llama;)V", at = @At(value = "CONSTANT", args = "floatValue=1.0F"))
 	private float pehkui$construct$widthOffset(float value, Level world, Llama owner)
 	{
 		final float scale = ScaleUtils.getBoundingBoxWidthScale(owner);

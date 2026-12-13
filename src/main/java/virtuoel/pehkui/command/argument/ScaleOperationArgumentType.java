@@ -8,18 +8,13 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.resources.Identifier;
-import virtuoel.pehkui.Pehkui;
 import virtuoel.pehkui.api.ScaleOperations;
 import virtuoel.pehkui.api.ScaleRegistries;
 import virtuoel.pehkui.mixin.OperationArgumentTypeAccessor;
-import virtuoel.pehkui.util.CommandUtils;
 
 /**
- * Minecraft 26.4 only sends vanilla argument types to clients, so this argument is an identifier argument
- * with suggestions computed on the server. The operation is resolved when the command runs.
+ * Builds and reads an argument for a scale operation. See {@link ScaleRegistryArgument}.
  */
 public final class ScaleOperationArgumentType
 {
@@ -32,16 +27,12 @@ public final class ScaleOperationArgumentType
 	
 	public static RequiredArgumentBuilder<CommandSourceStack, Identifier> argument(final String name)
 	{
-		return Commands.argument(name, IdentifierArgument.id()).suggests((context, builder) ->
-		{
-			final Identifier defaultId = ScaleRegistries.getDefaultId(ScaleRegistries.SCALE_OPERATIONS);
-			return CommandUtils.suggestIdentifiersIgnoringNamespace(Pehkui.MOD_ID, ScaleRegistries.SCALE_OPERATIONS.keySet().stream().filter(id -> !id.equals(defaultId)).toList(), builder);
-		});
+		return ScaleRegistryArgument.argument(name, ScaleRegistries.SCALE_OPERATIONS, entry -> entry != ScaleOperations.NOOP, id -> INVALID_OPERATION.create());
 	}
 	
 	public static Operation getOperation(CommandContext<CommandSourceStack> commandContext, String name) throws CommandSyntaxException
 	{
-		final DoubleBinaryOperator entry = ScaleTypeArgumentType.resolve(ScaleRegistries.SCALE_OPERATIONS, commandContext.getArgument(name, Identifier.class));
+		final DoubleBinaryOperator entry = ScaleRegistryArgument.resolve(ScaleRegistries.SCALE_OPERATIONS, commandContext.getArgument(name, Identifier.class));
 		
 		if (entry == null || entry == ScaleOperations.NOOP)
 		{

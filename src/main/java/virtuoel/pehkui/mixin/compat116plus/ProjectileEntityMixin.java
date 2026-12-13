@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import virtuoel.pehkui.util.ScaleUtils;
@@ -15,7 +15,7 @@ import virtuoel.pehkui.util.ScaleUtils;
 @Mixin(Projectile.class)
 public abstract class ProjectileEntityMixin
 {
-	@ModifyArg(method = "checkLeftOwner", index = 1, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;"))
+	@ModifyExpressionValue(method = "isOutsideOwnerCollisionRange", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;inflate(D)Lnet/minecraft/world/phys/AABB;"))
 	private AABB pehkui$shouldLeaveOwner$expand(AABB value)
 	{
 		final float width = ScaleUtils.getBoundingBoxWidthScale((Entity) (Object) this);
@@ -37,7 +37,7 @@ public abstract class ProjectileEntityMixin
 		return scale != 1.0F ? value * scale : value;
 	}
 	
-	@Inject(at = @At("HEAD"), method = "setOwner")
+	@Inject(at = @At("HEAD"), method = "setOwner(Lnet/minecraft/world/entity/Entity;)V")
 	private void pehkui$setOwner(@Nullable Entity entity, CallbackInfo info)
 	{
 		if (entity != null)
