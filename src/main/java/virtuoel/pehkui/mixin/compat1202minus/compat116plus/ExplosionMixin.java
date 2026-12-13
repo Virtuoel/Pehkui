@@ -1,5 +1,10 @@
 package virtuoel.pehkui.mixin.compat1202minus.compat116plus;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Final;
@@ -9,23 +14,17 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.world.World;
-import net.minecraft.world.explosion.Explosion;
-import net.minecraft.world.explosion.ExplosionBehavior;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
 @Mixin(Explosion.class)
 public abstract class ExplosionMixin
 {
-	@Shadow @Final @Mutable float power;
+	@Shadow @Final @Mutable float radius;
 	
 	@Dynamic
 	@Inject(at = @At("RETURN"), method = MixinConstants.EXPLOSION_WITH_DAMAGE_SOURCE_INIT)
-	private void pehkui$construct(World world, @Nullable Entity entity, @Nullable DamageSource damageSource, @Nullable ExplosionBehavior explosionBehavior, double x, double y, double z, float power, boolean createFire, Explosion.DestructionType blockDestructionType, CallbackInfo info)
+	private void pehkui$construct(Level world, @Nullable Entity entity, @Nullable DamageSource damageSource, @Nullable ExplosionDamageCalculator explosionBehavior, double x, double y, double z, float power, boolean createFire, Explosion.BlockInteraction blockDestructionType, CallbackInfo info)
 	{
 		if (entity != null)
 		{
@@ -33,7 +32,7 @@ public abstract class ExplosionMixin
 			
 			if (scale != 1.0F)
 			{
-				this.power *= scale;
+				this.radius *= scale;
 			}
 		}
 	}

@@ -5,13 +5,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.FlyingEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.FlyingMob;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(FlyingEntity.class)
+@Mixin(FlyingMob.class)
 public class FlyingEntityMixin
 {
 	@Dynamic

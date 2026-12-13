@@ -9,30 +9,29 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.ViewerCountManager;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
+import net.minecraft.world.level.block.state.BlockState;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(ViewerCountManager.class)
+@Mixin(ContainerOpenersCounter.class)
 public class ViewerCountManagerMixin
 {
 	@Shadow
-	int viewerCount;
+	int openCount;
 	
 	@Unique
 	float viewerSearchRange = 5.0F;
 	
-	@Inject(at = @At("HEAD"), method = "openContainer(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;)V")
-	private void pehkui$openContainer(PlayerEntity player, World world, BlockPos pos, BlockState state, CallbackInfo info)
+	@Inject(at = @At("HEAD"), method = "incrementOpeners(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V")
+	private void pehkui$openContainer(Player player, Level world, BlockPos pos, BlockState state, CallbackInfo info)
 	{
-		if (viewerCount < 0)
+		if (openCount < 0)
 		{
-			viewerCount = 0;
+			openCount = 0;
 			
 			viewerSearchRange = 5.0F;
 		}
@@ -50,12 +49,12 @@ public class ViewerCountManagerMixin
 		}
 	}
 	
-	@Inject(at = @At("HEAD"), method = "closeContainer(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;)V")
-	private void pehkui$closeContainer(PlayerEntity player, World world, BlockPos pos, BlockState state, CallbackInfo info)
+	@Inject(at = @At("HEAD"), method = "decrementOpeners(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V")
+	private void pehkui$closeContainer(Player player, Level world, BlockPos pos, BlockState state, CallbackInfo info)
 	{
-		if (viewerCount <= 1)
+		if (openCount <= 1)
 		{
-			viewerCount = 1;
+			openCount = 1;
 			
 			viewerSearchRange = 5.0F;
 		}

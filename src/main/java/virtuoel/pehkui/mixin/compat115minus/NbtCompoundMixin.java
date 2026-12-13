@@ -1,15 +1,13 @@
 package virtuoel.pehkui.mixin.compat115minus;
 
 import java.util.UUID;
-
+import net.minecraft.nbt.CompoundTag;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-
-import net.minecraft.nbt.NbtCompound;
 import virtuoel.pehkui.util.NbtCompoundExtensions;
 
-@Mixin(NbtCompound.class)
+@Mixin(CompoundTag.class)
 public abstract class NbtCompoundMixin implements NbtCompoundExtensions
 {
 	@Dynamic @Shadow

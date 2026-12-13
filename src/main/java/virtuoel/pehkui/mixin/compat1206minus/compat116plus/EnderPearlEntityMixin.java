@@ -8,20 +8,19 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.sugar.Local;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.EndermiteEntity;
-import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Endermite;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.phys.HitResult;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(EnderPearlEntity.class)
+@Mixin(ThrownEnderpearl.class)
 public class EnderPearlEntityMixin
 {
 	@Dynamic
-	@Inject(method = "onCollision(Lnet/minecraft/util/hit/HitResult;)V", at = @At(value = "INVOKE", shift = Shift.BEFORE, target = MixinConstants.SPAWN_ENTITY))
-	private void pehkui$onCollision(HitResult hitResult, CallbackInfo info, @Local EndermiteEntity endermiteEntity)
+	@Inject(method = "onHit(Lnet/minecraft/world/phys/HitResult;)V", at = @At(value = "INVOKE", shift = Shift.BEFORE, target = MixinConstants.SPAWN_ENTITY))
+	private void pehkui$onCollision(HitResult hitResult, CallbackInfo info, @Local Endermite endermiteEntity)
 	{
 		ScaleUtils.loadScale(endermiteEntity, (Entity) (Object) this);
 	}

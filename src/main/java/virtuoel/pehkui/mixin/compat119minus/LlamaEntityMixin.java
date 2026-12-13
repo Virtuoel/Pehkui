@@ -5,13 +5,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.passive.LlamaEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.horse.Llama;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(LlamaEntity.class)
+@Mixin(Llama.class)
 public abstract class LlamaEntityMixin
 {
 	@Dynamic

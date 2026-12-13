@@ -8,15 +8,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.brain.task.LookTargetUtil;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(LookTargetUtil.class)
+@Mixin(BehaviorUtils.class)
 public class LookTargetUtilMixin
 {
 	@Dynamic
@@ -29,7 +28,7 @@ public class LookTargetUtilMixin
 	}
 	
 	@Dynamic
-	@Inject(method = MixinConstants.GIVE_TO_TARGET, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ItemEntity;setToDefaultPickupDelay()V"))
+	@Inject(method = MixinConstants.GIVE_TO_TARGET, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;setDefaultPickUpDelay()V"))
 	private static void pehkui$give(LivingEntity entity, ItemStack stack, LivingEntity target, CallbackInfo info, @Local ItemEntity itemEntity)
 	{
 		ScaleUtils.setScaleOfDrop(itemEntity, entity);

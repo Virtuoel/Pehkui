@@ -1,20 +1,19 @@
 package virtuoel.pehkui.mixin.client.compat114;
 
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.world.entity.Mob;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.entity.mob.MobEntity;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ReflectionUtils;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(MobEntityRenderer.class)
-public class MobEntityRendererMixin<T extends MobEntity>
+@Mixin(MobRenderer.class)
+public class MobEntityRendererMixin<T extends Mob>
 {
 	@Dynamic
 	@Inject(method = MixinConstants.RENDER_LEASH, at = @At(value = "HEAD"))

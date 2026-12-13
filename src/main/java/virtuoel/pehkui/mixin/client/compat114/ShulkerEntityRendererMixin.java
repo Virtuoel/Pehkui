@@ -1,27 +1,26 @@
 package virtuoel.pehkui.mixin.client.compat114;
 
+import net.minecraft.client.renderer.entity.ShulkerRenderer;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Shulker;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.client.render.entity.ShulkerEntityRenderer;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.ShulkerEntity;
-import net.minecraft.util.math.Direction;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(ShulkerEntityRenderer.class)
+@Mixin(ShulkerRenderer.class)
 public class ShulkerEntityRendererMixin
 {
 	@Dynamic
 	@Inject(at = @At("RETURN"), method = MixinConstants.SETUP_TRANSFORMS)
 	private void pehkui$setupTransforms(LivingEntity entity, float animationProgress, float bodyYaw, float tickDelta, CallbackInfo info)
 	{
-		final Direction face = entity instanceof ShulkerEntity ? ((ShulkerEntity) entity).getAttachedFace() : Direction.DOWN;
+		final Direction face = entity instanceof Shulker ? ((Shulker) entity).getAttachFace() : Direction.DOWN;
 		
 		if (face != Direction.DOWN)
 		{

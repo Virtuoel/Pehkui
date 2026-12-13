@@ -8,29 +8,28 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.sugar.Local;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.entity.mob.ZombieVillagerEntity;
-import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.npc.Villager;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(ZombieEntity.class)
+@Mixin(Zombie.class)
 public class ZombieEntityMixin
 {
 	@Dynamic
 	@Inject(method = MixinConstants.CONVERT_TO, at = @At(value = "INVOKE", shift = Shift.BEFORE, target = MixinConstants.ZOMBIE_COPY_POS_AND_ROT))
-	private void pehkui$convertTo(EntityType<? extends ZombieEntity> entityType, CallbackInfo info, @Local ZombieEntity zombieEntity)
+	private void pehkui$convertTo(EntityType<? extends Zombie> entityType, CallbackInfo info, @Local Zombie zombieEntity)
 	{
 		ScaleUtils.loadScale(zombieEntity, (Entity) (Object) this);
 	}
 	
 	@Dynamic
 	@Inject(method = MixinConstants.ON_KILLED_OTHER, at = @At(value = "INVOKE", shift = Shift.BEFORE, target = MixinConstants.ZOMBIE_VILLAGER_COPY_POS_AND_ROT))
-	private void pehkui$onKilledOther(LivingEntity other, CallbackInfo info, @Local VillagerEntity villagerEntity, @Local ZombieVillagerEntity zombieVillagerEntity)
+	private void pehkui$onKilledOther(LivingEntity other, CallbackInfo info, @Local Villager villagerEntity, @Local ZombieVillager zombieVillagerEntity)
 	{
 		ScaleUtils.loadScale(zombieVillagerEntity, villagerEntity);
 	}

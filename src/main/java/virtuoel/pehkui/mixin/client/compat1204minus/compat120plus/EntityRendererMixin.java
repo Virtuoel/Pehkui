@@ -6,10 +6,9 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.world.entity.Entity;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleRenderUtils;
 import virtuoel.pehkui.util.ScaleUtils;
@@ -21,7 +20,7 @@ public abstract class EntityRendererMixin
 	@WrapOperation(method = MixinConstants.RENDER_LABEL_IF_PRESENT, at = @At(value = "INVOKE", target = MixinConstants.GET_NAME_LABEL_HEIGHT))
 	private float pehkui$renderLabelIfPresent$getNameLabelHeight(Entity entity, Operation<Float> original)
 	{
-		final float delta = ScaleRenderUtils.getTickDelta(MinecraftClient.getInstance());
-		return (original.call(entity) - entity.getHeight()) + (entity.getHeight() / ScaleUtils.getBoundingBoxHeightScale(entity, delta));
+		final float delta = ScaleRenderUtils.getTickDelta(Minecraft.getInstance());
+		return (original.call(entity) - entity.getBbHeight()) + (entity.getBbHeight() / ScaleUtils.getBoundingBoxHeightScale(entity, delta));
 	}
 }

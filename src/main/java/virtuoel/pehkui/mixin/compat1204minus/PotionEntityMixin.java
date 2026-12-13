@@ -8,19 +8,18 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.projectile.thrown.PotionEntity;
-import net.minecraft.util.math.Box;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.phys.AABB;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(PotionEntity.class)
+@Mixin(ThrownPotion.class)
 public class PotionEntityMixin
 {
 	@Dynamic
-	@WrapOperation(method = MixinConstants.APPLY_SPLASH_POTION, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/Box;expand(DDD)Lnet/minecraft/util/math/Box;"))
-	private Box pehkui$applySplashPotion$expand(Box obj, double x, double y, double z, Operation<Box> original)
+	@WrapOperation(method = MixinConstants.APPLY_SPLASH_POTION, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;inflate(DDD)Lnet/minecraft/world/phys/AABB;"))
+	private AABB pehkui$applySplashPotion$expand(AABB obj, double x, double y, double z, Operation<AABB> original)
 	{
 		final float widthScale = ScaleUtils.getBoundingBoxWidthScale((Entity) (Object) this);
 		final float heightScale = ScaleUtils.getBoundingBoxHeightScale((Entity) (Object) this);
@@ -58,21 +57,21 @@ public class PotionEntityMixin
 	}
 	
 	@Dynamic
-	@ModifyArg(method = MixinConstants.APPLY_LINGERING_POTION, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/AreaEffectCloudEntity;setRadius(F)V"))
+	@ModifyArg(method = MixinConstants.APPLY_LINGERING_POTION, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/AreaEffectCloud;setRadius(F)V"))
 	private float pehkui$applyLingeringPotion$setRadius(float value)
 	{
 		return value * ScaleUtils.getBoundingBoxWidthScale((Entity) (Object) this);
 	}
 	
 	@Dynamic
-	@ModifyArg(method = MixinConstants.APPLY_LINGERING_POTION, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/AreaEffectCloudEntity;setRadiusOnUse(F)V"))
+	@ModifyArg(method = MixinConstants.APPLY_LINGERING_POTION, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/AreaEffectCloud;setRadiusOnUse(F)V"))
 	private float pehkui$applyLingeringPotion$setRadiusOnUse(float value)
 	{
 		return value * ScaleUtils.getBoundingBoxWidthScale((Entity) (Object) this);
 	}
 	
 	@Dynamic
-	@ModifyArg(method = MixinConstants.APPLY_LINGERING_POTION, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;spawnEntity(Lnet/minecraft/entity/Entity;)Z"))
+	@ModifyArg(method = MixinConstants.APPLY_LINGERING_POTION, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
 	private Entity pehkui$applyLingeringPotion$entity(Entity entity)
 	{
 		ScaleUtils.loadScale(entity, (Entity) (Object) this);

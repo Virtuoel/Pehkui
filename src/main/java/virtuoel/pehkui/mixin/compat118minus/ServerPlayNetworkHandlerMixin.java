@@ -5,37 +5,36 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.server.network.ServerPlayNetworkHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(ServerPlayNetworkHandler.class)
+@Mixin(ServerGamePacketListenerImpl.class)
 public class ServerPlayNetworkHandlerMixin
 {
-	@WrapOperation(method = "onPlayerInteractEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerPlayerEntity;squaredDistanceTo(Lnet/minecraft/entity/Entity;)D"))
-	private double pehkui$onPlayerInteractEntity$squaredDistanceTo(ServerPlayerEntity player, Entity entity, Operation<Double> original)
+	@WrapOperation(method = "handleInteract", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;squaredDistanceTo(Lnet/minecraft/world/entity/Entity;)D"))
+	private double pehkui$onPlayerInteractEntity$squaredDistanceTo(ServerPlayer player, Entity entity, Operation<Double> original)
 	{
-		final Vec3d eyePos = ScaleUtils.getEyePos(player);
-		final float margin = entity.getTargetingMargin();
+		final Vec3 eyePos = ScaleUtils.getEyePos(player);
+		final float margin = entity.getPickRadius();
 		
-		Box box = entity.getBoundingBox().expand(margin);
+		AABB box = entity.getBoundingBox().inflate(margin);
 		
 		final float interactionWidth = ScaleUtils.getInteractionBoxWidthScale(entity);
 		final float interactionHeight = ScaleUtils.getInteractionBoxHeightScale(entity);
 		
 		if (interactionWidth != 1.0F || interactionHeight != 1.0F)
 		{
-			final double scaledXLength = box.getLengthX() * 0.5D * (interactionWidth - 1.0F);
-			final double scaledYLength = box.getLengthY() * 0.5D * (interactionHeight - 1.0F);
-			final double scaledZLength = box.getLengthZ() * 0.5D * (interactionWidth - 1.0F);
+			final double scaledXLength = box.getXsize() * 0.5D * (interactionWidth - 1.0F);
+			final double scaledYLength = box.getYsize() * 0.5D * (interactionHeight - 1.0F);
+			final double scaledZLength = box.getZsize() * 0.5D * (interactionWidth - 1.0F);
 			final double scaledMarginWidth = margin * (interactionWidth - 1.0F);
 			final double scaledMarginHeight = margin * (interactionHeight - 1.0F);
 			
-			box = box.expand(scaledXLength + scaledMarginWidth, scaledYLength + scaledMarginHeight, scaledZLength + scaledMarginWidth);
+			box = box.inflate(scaledXLength + scaledMarginWidth, scaledYLength + scaledMarginHeight, scaledZLength + scaledMarginWidth);
 		}
 		
 		final double nearestX;
@@ -80,6 +79,6 @@ public class ServerPlayNetworkHandlerMixin
 			nearestZ = eyePos.z;
 		}
 		
-		return eyePos.squaredDistanceTo(nearestX, nearestY, nearestZ);
+		return eyePos.distanceToSqr(nearestX, nearestY, nearestZ);
 	}
 }

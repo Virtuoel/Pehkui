@@ -1,16 +1,15 @@
 package virtuoel.pehkui.mixin.reach.compat.client;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.hit.HitResult;
 import virtuoel.pehkui.util.ReachEntityAttributesCompatibility;
 import virtuoel.pehkui.util.ScaleRenderUtils;
 
@@ -18,53 +17,53 @@ import virtuoel.pehkui.util.ScaleRenderUtils;
 public class GameRendererMixin
 {
 	@Shadow @Final @Mutable
-	MinecraftClient client;
+	Minecraft minecraft;
 	
-	@ModifyVariable(method = "updateCrosshairTarget", ordinal = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;getCameraPosVec(F)Lnet/minecraft/util/math/Vec3d;"))
+	@ModifyVariable(method = "pick(F)V", ordinal = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getEyePosition(F)Lnet/minecraft/world/phys/Vec3;"))
 	private double pehkui$updateCrosshairTarget$setDistance(double value, float tickDelta)
 	{
-		final Entity entity = client.getCameraEntity();
+		final Entity entity = minecraft.getCameraEntity();
 		
 		if (entity != null)
 		{
-			if (!ScaleRenderUtils.hasExtendedReach(client.interactionManager))
+			if (!ScaleRenderUtils.hasExtendedReach(minecraft.gameMode))
 			{
-				final double baseEntityReach = client.interactionManager.getCurrentGameMode().isCreative() ? 5.0F : 4.5F;
+				final double baseEntityReach = minecraft.gameMode.getPlayerMode().isCreative() ? 5.0F : 4.5F;
 				
-				return ReachEntityAttributesCompatibility.INSTANCE.getAttackRange(client.player, baseEntityReach);
+				return ReachEntityAttributesCompatibility.INSTANCE.getAttackRange(minecraft.player, baseEntityReach);
 			}
 		}
 		
 		return value;
 	}
 	
-	@ModifyVariable(method = "updateCrosshairTarget", ordinal = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;getRotationVec(F)Lnet/minecraft/util/math/Vec3d;"))
+	@ModifyVariable(method = "pick(F)V", ordinal = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewVector(F)Lnet/minecraft/world/phys/Vec3;"))
 	private double pehkui$updateCrosshairTarget$fixDistance(double value, float tickDelta)
 	{
-		final Entity entity = client.getCameraEntity();
+		final Entity entity = minecraft.getCameraEntity();
 		
 		if (entity != null)
 		{
-			if (ScaleRenderUtils.hasExtendedReach(client.interactionManager))
+			if (ScaleRenderUtils.hasExtendedReach(minecraft.gameMode))
 			{
-				return ReachEntityAttributesCompatibility.INSTANCE.getAttackRange(client.player, 6.0D);
+				return ReachEntityAttributesCompatibility.INSTANCE.getAttackRange(minecraft.player, 6.0D);
 			}
 		}
 		
 		return value;
 	}
 	
-	@ModifyVariable(method = "updateCrosshairTarget", ordinal = 1, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;getRotationVec(F)Lnet/minecraft/util/math/Vec3d;"))
+	@ModifyVariable(method = "pick(F)V", ordinal = 1, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewVector(F)Lnet/minecraft/world/phys/Vec3;"))
 	private double pehkui$updateCrosshairTarget$fixSquaredDistance(double value, float tickDelta)
 	{
-		final Entity entity = client.getCameraEntity();
+		final Entity entity = minecraft.getCameraEntity();
 		
 		if (entity != null)
 		{
-			if (this.client.crosshairTarget == null || this.client.crosshairTarget.getType() == HitResult.Type.MISS)
+			if (this.minecraft.hitResult == null || this.minecraft.hitResult.getType() == HitResult.Type.MISS)
 			{
-				final double baseEntityReach = ScaleRenderUtils.hasExtendedReach(client.interactionManager) ? 6.0D : client.interactionManager.getCurrentGameMode().isCreative() ? 5.0F : 4.5F;
-				final double entityReach = ReachEntityAttributesCompatibility.INSTANCE.getAttackRange(client.player, baseEntityReach);
+				final double baseEntityReach = ScaleRenderUtils.hasExtendedReach(minecraft.gameMode) ? 6.0D : minecraft.gameMode.getPlayerMode().isCreative() ? 5.0F : 4.5F;
+				final double entityReach = ReachEntityAttributesCompatibility.INSTANCE.getAttackRange(minecraft.player, baseEntityReach);
 				final double entityReachSquared = entityReach * entityReach;
 				
 				return entityReachSquared;

@@ -6,21 +6,20 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.entity.EntityLike;
-import net.minecraft.world.entity.SectionedEntityCache;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.entity.EntityAccess;
+import net.minecraft.world.level.entity.EntitySectionStorage;
+import net.minecraft.world.phys.AABB;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(SectionedEntityCache.class)
+@Mixin(EntitySectionStorage.class)
 public class SectionedEntityCacheMixin
 {
 	@Dynamic
-	@WrapOperation(method = "method_31776", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityLike;getBoundingBox()Lnet/minecraft/util/math/Box;"))
-	private static Box pehkui$intersecting$getBoundingBox(EntityLike obj, Operation<Box> original)
+	@WrapOperation(method = "method_31776", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/entity/EntityAccess;getBoundingBox()Lnet/minecraft/world/phys/AABB;"))
+	private static AABB pehkui$intersecting$getBoundingBox(EntityAccess obj, Operation<AABB> original)
 	{
-		final Box bounds = original.call(obj);
+		final AABB bounds = original.call(obj);
 		
 		if (obj instanceof Entity)
 		{
@@ -31,11 +30,11 @@ public class SectionedEntityCacheMixin
 			
 			if (interactionWidth != 1.0F || interactionHeight != 1.0F)
 			{
-				final double scaledXLength = bounds.getLengthX() * 0.5D * (interactionWidth - 1.0F);
-				final double scaledYLength = bounds.getLengthY() * 0.5D * (interactionHeight - 1.0F);
-				final double scaledZLength = bounds.getLengthZ() * 0.5D * (interactionWidth - 1.0F);
+				final double scaledXLength = bounds.getXsize() * 0.5D * (interactionWidth - 1.0F);
+				final double scaledYLength = bounds.getYsize() * 0.5D * (interactionHeight - 1.0F);
+				final double scaledZLength = bounds.getZsize() * 0.5D * (interactionWidth - 1.0F);
 				
-				return bounds.expand(scaledXLength, scaledYLength, scaledZLength);
+				return bounds.inflate(scaledXLength, scaledYLength, scaledZLength);
 			}
 		}
 		

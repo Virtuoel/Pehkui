@@ -1,5 +1,9 @@
 package virtuoel.pehkui.mixin.client.compat114;
 
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
@@ -7,11 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleRenderUtils;
 import virtuoel.pehkui.util.ScaleUtils;
@@ -52,21 +51,21 @@ public class EntityRenderDispatcherMixin
 	{
 		final float interactionWidth = ScaleUtils.getInteractionBoxWidthScale(entity);
 		final float interactionHeight = ScaleUtils.getInteractionBoxHeightScale(entity);
-		final float margin = entity.getTargetingMargin();
+		final float margin = entity.getPickRadius();
 		
 		if (interactionWidth != 1.0F || interactionHeight != 1.0F || margin != 0.0F)
 		{
-			Box bounds = entity.getBoundingBox();
+			AABB bounds = entity.getBoundingBox();
 			
-			final double scaledXLength = bounds.getLengthX() * 0.5D * (interactionWidth - 1.0F);
-			final double scaledYLength = bounds.getLengthY() * 0.5D * (interactionHeight - 1.0F);
-			final double scaledZLength = bounds.getLengthZ() * 0.5D * (interactionWidth - 1.0F);
+			final double scaledXLength = bounds.getXsize() * 0.5D * (interactionWidth - 1.0F);
+			final double scaledYLength = bounds.getYsize() * 0.5D * (interactionHeight - 1.0F);
+			final double scaledZLength = bounds.getZsize() * 0.5D * (interactionWidth - 1.0F);
 			final double scaledMarginWidth = margin * interactionWidth;
 			final double scaledMarginHeight = margin * interactionHeight;
 			
-			final Vec3d pos = entity.getPos();
-			bounds = bounds.expand(scaledXLength + scaledMarginWidth, scaledYLength + scaledMarginHeight, scaledZLength + scaledMarginWidth)
-				.offset(-pos.x + d, -pos.y + e, -pos.z + f);
+			final Vec3 pos = entity.position();
+			bounds = bounds.inflate(scaledXLength + scaledMarginWidth, scaledYLength + scaledMarginHeight, scaledZLength + scaledMarginWidth)
+				.move(-pos.x + d, -pos.y + e, -pos.z + f);
 			
 			ScaleRenderUtils.renderInteractionBox(null, null, bounds);
 		}

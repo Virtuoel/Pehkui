@@ -1,5 +1,10 @@
 package virtuoel.pehkui.mixin.compat1204minus.compat119plus;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerPlayerGameMode;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -7,28 +12,22 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.network.ServerPlayerInteractionManager;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-
-@Mixin(ServerPlayerInteractionManager.class)
+@Mixin(ServerPlayerGameMode.class)
 public class ServerPlayerInteractionManagerMixin
 {
 	@Shadow @Final @Mutable
-	ServerPlayerEntity player;
+	ServerPlayer player;
 	
-	@ModifyArg(method = "processBlockBreakingAction", index = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/Vec3d;squaredDistanceTo(Lnet/minecraft/util/math/Vec3d;)D"))
-	private Vec3d pehkui$processBlockBreakingAction$center(Vec3d center)
+	@ModifyArg(method = "handleBlockBreakAction", index = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"))
+	private Vec3 pehkui$processBlockBreakingAction$center(Vec3 center)
 	{
-		final BlockPos pos = new BlockPos(MathHelper.floor(center.x), MathHelper.floor(center.y), MathHelper.floor(center.z));
-		final Vec3d eye = player.getEyePos();
-		final BlockPos eyePos = new BlockPos(MathHelper.floor(eye.x), MathHelper.floor(eye.y), MathHelper.floor(eye.z));
+		final BlockPos pos = new BlockPos(Mth.floor(center.x), Mth.floor(center.y), Mth.floor(center.z));
+		final Vec3 eye = player.getEyePosition();
+		final BlockPos eyePos = new BlockPos(Mth.floor(eye.x), Mth.floor(eye.y), Mth.floor(eye.z));
 		
-		final double xOffset = eye.getX() - center.getX();
-		final double yOffset = eye.getY() - center.getY();
-		final double zOffset = eye.getZ() - center.getZ();
+		final double xOffset = eye.x() - center.x();
+		final double yOffset = eye.y() - center.y();
+		final double zOffset = eye.z() - center.z();
 		
 		center = center.add(
 			eyePos.getX() == pos.getX() ? xOffset : xOffset < 0.0D ? -0.5D : 0.5D,

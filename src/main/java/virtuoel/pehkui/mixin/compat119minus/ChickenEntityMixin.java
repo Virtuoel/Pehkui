@@ -5,13 +5,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.passive.ChickenEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.Chicken;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(ChickenEntity.class)
+@Mixin(Chicken.class)
 public abstract class ChickenEntityMixin
 {
 	@Dynamic

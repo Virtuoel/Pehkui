@@ -11,23 +11,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.sugar.Local;
-
-import net.minecraft.entity.ai.goal.AnimalMateGoal;
-import net.minecraft.entity.passive.AnimalEntity;
-import net.minecraft.entity.passive.PassiveEntity;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.animal.Animal;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(AnimalMateGoal.class)
+@Mixin(BreedGoal.class)
 public class AnimalMateGoalMixin
 {
 	@Dynamic
 	@Shadow
-	protected @Final @Mutable AnimalEntity field_6404; // UNMAPPED_FIELD
+	protected @Final @Mutable Animal field_6404; // UNMAPPED_FIELD
 	
 	@Dynamic
 	@Inject(method = MixinConstants.BREED, at = @At(value = "INVOKE", shift = Shift.BEFORE, target = MixinConstants.SPAWN_ENTITY))
-	private void pehkui$breed(CallbackInfo info, @Local PassiveEntity passiveEntity)
+	private void pehkui$breed(CallbackInfo info, @Local AgeableMob passiveEntity)
 	{
 		ScaleUtils.loadScale(passiveEntity, field_6404);
 	}

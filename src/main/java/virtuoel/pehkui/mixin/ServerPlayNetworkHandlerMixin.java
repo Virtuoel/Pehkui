@@ -1,39 +1,38 @@
 package virtuoel.pehkui.mixin;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-
-import net.minecraft.entity.MovementType;
-import net.minecraft.server.network.ServerPlayNetworkHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.Vec3d;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(ServerPlayNetworkHandler.class)
+@Mixin(ServerGamePacketListenerImpl.class)
 public class ServerPlayNetworkHandlerMixin
 {
-	@Shadow ServerPlayerEntity player;
+	@Shadow ServerPlayer player;
 	
-	@ModifyArg(method = "onVehicleMove", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/Box;contract(D)Lnet/minecraft/util/math/Box;"))
+	@ModifyArg(method = "handleMoveVehicle", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;deflate(D)Lnet/minecraft/world/phys/AABB;"))
 	private double pehkui$onVehicleMove$contract(double value)
 	{
 		final float scale = ScaleUtils.getMotionScale(player);
 		return scale < 1.0F ? value * scale : value;
 	}
 	
-	@ModifyArg(method = "onVehicleMove", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;move(Lnet/minecraft/entity/MovementType;Lnet/minecraft/util/math/Vec3d;)V"))
-	private Vec3d pehkui$onVehicleMove$move(MovementType type, Vec3d movement)
+	@ModifyArg(method = "handleMoveVehicle", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V"))
+	private Vec3 pehkui$onVehicleMove$move(MoverType type, Vec3 movement)
 	{
 		final float scale = ScaleUtils.getMotionScale(player.getRootVehicle());
-		return scale != 1.0F ? movement.multiply(1.0F / scale) : movement;
+		return scale != 1.0F ? movement.scale(1.0F / scale) : movement;
 	}
 	
-	@ModifyArg(method = "onPlayerMove", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerPlayerEntity;move(Lnet/minecraft/entity/MovementType;Lnet/minecraft/util/math/Vec3d;)V"))
-	private Vec3d pehkui$onPlayerMove$move(MovementType type, Vec3d movement)
+	@ModifyArg(method = "handleMovePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V"))
+	private Vec3 pehkui$onPlayerMove$move(MoverType type, Vec3 movement)
 	{
 		final float scale = ScaleUtils.getMotionScale(player);
-		return scale != 1.0F ? movement.multiply(1.0F / scale) : movement;
+		return scale != 1.0F ? movement.scale(1.0F / scale) : movement;
 	}
 }

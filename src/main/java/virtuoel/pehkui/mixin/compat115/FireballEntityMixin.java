@@ -1,16 +1,15 @@
 package virtuoel.pehkui.mixin.compat115;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.LargeFireball;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.projectile.FireballEntity;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(FireballEntity.class)
+@Mixin(LargeFireball.class)
 public abstract class FireballEntityMixin
 {
 	@Dynamic

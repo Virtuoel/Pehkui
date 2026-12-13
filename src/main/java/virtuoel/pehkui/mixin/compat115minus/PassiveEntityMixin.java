@@ -8,20 +8,19 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.sugar.Local;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.passive.PassiveEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.Hand;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(PassiveEntity.class)
+@Mixin(AgeableMob.class)
 public class PassiveEntityMixin
 {
 	@Dynamic
 	@Inject(method = MixinConstants.INTERACT_MOB, at = @At(value = "INVOKE", shift = Shift.BEFORE, target = MixinConstants.PASSIVE_ENTITY_REFRESH_POS_AND_ANGLES))
-	private void pehkui$interactMob(PlayerEntity player, Hand hand, CallbackInfoReturnable<Boolean> info, @Local PassiveEntity passiveEntity)
+	private void pehkui$interactMob(Player player, InteractionHand hand, CallbackInfoReturnable<Boolean> info, @Local AgeableMob passiveEntity)
 	{
 		ScaleUtils.loadScale(passiveEntity, (Entity) (Object) this);
 	}

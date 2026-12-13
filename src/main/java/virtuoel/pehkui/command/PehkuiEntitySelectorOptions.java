@@ -1,14 +1,13 @@
 package virtuoel.pehkui.command;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
-import net.minecraft.command.EntitySelectorReader;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.StringNbtReader;
-import net.minecraft.predicate.NumberRange;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.commands.arguments.selector.EntitySelectorParser;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import virtuoel.pehkui.Pehkui;
 import virtuoel.pehkui.api.ScaleRegistries;
 import virtuoel.pehkui.api.ScaleType;
@@ -23,15 +22,15 @@ import virtuoel.pehkui.util.ReflectionUtils;
 
 public class PehkuiEntitySelectorOptions
 {
-	public static final Text SCALE_RANGE_DESCRIPTION = I18nUtils.translate("argument.entity.options." + Pehkui.MOD_ID + ".scale_range.description", "Entities with scale value");
-	public static final Text SCALE_TYPE_DESCRIPTION = I18nUtils.translate("argument.entity.options." + Pehkui.MOD_ID + ".scale_type.description", "Entities with scale type");
-	public static final Text SCALE_NBT_DESCRIPTION = I18nUtils.translate("argument.entity.options." + Pehkui.MOD_ID + ".scale_nbt.description", "Entities with scale NBT");
+	public static final Component SCALE_RANGE_DESCRIPTION = I18nUtils.translate("argument.entity.options." + Pehkui.MOD_ID + ".scale_range.description", "Entities with scale value");
+	public static final Component SCALE_TYPE_DESCRIPTION = I18nUtils.translate("argument.entity.options." + Pehkui.MOD_ID + ".scale_type.description", "Entities with scale type");
+	public static final Component SCALE_NBT_DESCRIPTION = I18nUtils.translate("argument.entity.options." + Pehkui.MOD_ID + ".scale_nbt.description", "Entities with scale NBT");
 	
 	public static void register()
 	{
 		EntitySelectorOptionsInvoker.callPutOption(
 			Pehkui.id("scale").toString().replace(':', '.'),
-			r -> cast(r).pehkui_setScaleRange(NumberRange.DoubleRange.parse(r.getReader())),
+			r -> cast(r).pehkui_setScaleRange(MinMaxBounds.Doubles.fromReader(r.getReader())),
 			r -> ReflectionUtils.isDummy(cast(r).pehkui_getScaleRange()),
 			SCALE_RANGE_DESCRIPTION
 		);
@@ -45,7 +44,7 @@ public class PehkuiEntitySelectorOptions
 		
 		EntitySelectorOptionsInvoker.callPutOption(
 			Pehkui.id("computed_scale").toString().replace(':', '.'),
-			r -> cast(r).pehkui_setComputedScaleRange(NumberRange.DoubleRange.parse(r.getReader())),
+			r -> cast(r).pehkui_setComputedScaleRange(MinMaxBounds.Doubles.fromReader(r.getReader())),
 			r -> ReflectionUtils.isDummy(cast(r).pehkui_getComputedScaleRange()),
 			SCALE_RANGE_DESCRIPTION
 		);
@@ -61,13 +60,13 @@ public class PehkuiEntitySelectorOptions
 			Pehkui.id("scale_nbt").toString().replace(':', '.'),
 			r ->
 			{
-				final boolean negated = r.readNegationCharacter();
-				final NbtCompound parsed = (new StringNbtReader(r.getReader())).parseCompound();
+				final boolean negated = r.shouldInvertValue();
+				final CompoundTag parsed = (new TagParser(r.getReader())).readStruct();
 				r.addPredicate(entity ->
 				{
-					final NbtCompound nbt = ((PehkuiEntityExtensions) entity).pehkui_writeScaleNbt(new NbtCompound());
+					final CompoundTag nbt = ((PehkuiEntityExtensions) entity).pehkui_writeScaleNbt(new CompoundTag());
 					
-					return NbtHelper.matches(parsed, nbt, true) != negated;
+					return NbtUtils.compareNbt(parsed, nbt, true) != negated;
 				});
 			},
 			reader -> true,
@@ -75,14 +74,14 @@ public class PehkuiEntitySelectorOptions
 		);
 	}
 	
-	private static PehkuiEntitySelectorReaderExtensions cast(EntitySelectorReader reader)
+	private static PehkuiEntitySelectorReaderExtensions cast(EntitySelectorParser reader)
 	{
 		return ((PehkuiEntitySelectorReaderExtensions) reader);
 	}
 	
-	private static ScaleType parseScaleType(EntitySelectorReader reader) throws CommandSyntaxException
+	private static ScaleType parseScaleType(EntitySelectorParser reader) throws CommandSyntaxException
 	{
-		reader.setSuggestionProvider((builder, consumer) ->
+		reader.setSuggestions((builder, consumer) ->
 		{
 			CommandUtils.suggestIdentifiersIgnoringNamespace(
 				Pehkui.MOD_ID,
@@ -95,10 +94,10 @@ public class PehkuiEntitySelectorOptions
 		
 		final int i = reader.getReader().getCursor();
 		
-		final Identifier id = Identifier.fromCommandInput(reader.getReader());
+		final ResourceLocation id = ResourceLocation.read(reader.getReader());
 		final ScaleType scaleType = ScaleRegistries.getEntry(ScaleRegistries.SCALE_TYPES, id);
 		
-		final Identifier defaultId = ScaleRegistries.getDefaultId(ScaleRegistries.SCALE_TYPES);
+		final ResourceLocation defaultId = ScaleRegistries.getDefaultId(ScaleRegistries.SCALE_TYPES);
 		final ScaleType defaultType = ScaleRegistries.getEntry(ScaleRegistries.SCALE_TYPES, defaultId);
 		
 		if (scaleType == null || (scaleType == defaultType && !id.equals(defaultId)))

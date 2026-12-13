@@ -5,19 +5,18 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-
-import net.minecraft.entity.mob.HoglinEntity;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(HoglinEntity.class)
+@Mixin(Hoglin.class)
 public class HoglinEntityMixin
 {
 	@Dynamic
 	@ModifyReturnValue(method = MixinConstants.GET_MOUNTED_HEIGHT_OFFSET, at = @At("RETURN"))
 	private double pehkui$getMountedHeightOffset(double original)
 	{
-		final HoglinEntity self = (HoglinEntity) (Object) this;
+		final Hoglin self = (Hoglin) (Object) this;
 		
 		final float scale = ScaleUtils.getBoundingBoxHeightScale(self);
 		

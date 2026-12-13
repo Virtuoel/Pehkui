@@ -5,16 +5,15 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.screen.HorseScreenHandler;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.HorseInventoryMenu;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(HorseScreenHandler.class)
+@Mixin(HorseInventoryMenu.class)
 public class HorseScreenHandlerMixin
 {
-	@ModifyExpressionValue(method = "canUse", at = @At(value = "CONSTANT", args = "floatValue=8.0F"))
-	private float pehkui$canUse$distance(float value, @Local(argsOnly = true) PlayerEntity player)
+	@ModifyExpressionValue(method = "stillValid", at = @At(value = "CONSTANT", args = "floatValue=8.0F"))
+	private float pehkui$canUse$distance(float value, @Local(argsOnly = true) Player player)
 	{
 		final float scale = ScaleUtils.getEntityReachScale(player);
 		

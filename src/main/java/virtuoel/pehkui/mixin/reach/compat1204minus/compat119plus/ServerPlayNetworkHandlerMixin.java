@@ -8,20 +8,19 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-
-import net.minecraft.server.network.ServerPlayNetworkHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(ServerPlayNetworkHandler.class)
+@Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerPlayNetworkHandlerMixin
 {
 	@Shadow
-	ServerPlayerEntity player;
+	ServerPlayer player;
 	
 	@Dynamic
-	@WrapOperation(method = "onPlayerInteractBlock", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, target = MixinConstants.MAX_BREAK_SQUARED_DISTANCE))
+	@WrapOperation(method = "handleUseItemOn", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, target = MixinConstants.MAX_BREAK_SQUARED_DISTANCE))
 	private double pehkui$onPlayerInteractBlock$distance(Operation<Double> original)
 	{
 		final float scale = ScaleUtils.getBlockReachScale(player);
@@ -29,7 +28,7 @@ public abstract class ServerPlayNetworkHandlerMixin
 	}
 	
 	@Dynamic
-	@WrapOperation(method = "onPlayerInteractEntity", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, target = MixinConstants.MAX_BREAK_SQUARED_DISTANCE))
+	@WrapOperation(method = "handleInteract", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, target = MixinConstants.MAX_BREAK_SQUARED_DISTANCE))
 	private double pehkui$onPlayerInteractEntity$distance(Operation<Double> original)
 	{
 		final float scale = ScaleUtils.getEntityReachScale(player);

@@ -5,14 +5,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.player.Player;
 import virtuoel.pehkui.util.MixinConstants;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(PlayerEntity.class)
+@Mixin(Player.class)
 public class PlayerEntityMixin
 {
 	@Dynamic
@@ -24,7 +23,7 @@ public class PlayerEntityMixin
 		
 		if (widthScale != 1.0F || heightScale != 1.0F)
 		{
-			return original.scaled(widthScale, heightScale);
+			return original.scale(widthScale, heightScale);
 		}
 		
 		return original;
