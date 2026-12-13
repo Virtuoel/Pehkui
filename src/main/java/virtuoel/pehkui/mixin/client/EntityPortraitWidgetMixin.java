@@ -27,11 +27,6 @@ public class EntityPortraitWidgetMixin
 		state.boundingBoxHeight = ScaleUtils.divideClamped(state.boundingBoxHeight, scales.pehkui_getBoundingBoxHeightScale());
 		state.eyeHeight = ScaleUtils.divideClamped(state.eyeHeight, scales.pehkui_getEyeHeightScale());
 		
-		if (state.nameTagAttachment != null)
-		{
-			state.nameTagAttachment = state.nameTagAttachment.multiply(scales.pehkui_getModelWidthScale(), scales.pehkui_getModelHeightScale(), scales.pehkui_getModelWidthScale());
-		}
-		
 		scales.pehkui_resetScales();
 	}
 }

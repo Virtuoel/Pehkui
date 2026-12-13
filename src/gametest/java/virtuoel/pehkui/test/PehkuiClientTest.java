@@ -66,6 +66,7 @@ public class PehkuiClientTest implements FabricClientGameTest
 			testSelectorOptions(sp);
 			testSavedScaleData(sp);
 			testEntityRendering(context, sp);
+			testNameTagRendering(context, sp);
 			testHeldItemRendering(context, sp);
 			testSulfurCube(context, sp);
 		}
@@ -172,6 +173,18 @@ public class PehkuiClientTest implements FabricClientGameTest
 		context.waitTicks(30);
 	}
 	
+	private void testNameTagRendering(ClientGameTestContext context, TestSingleplayerContext sp)
+	{
+		for (String scale : new String[] { "1", "3", "0.3" })
+		{
+			sp.getServer().runCommand("scale set pehkui:base " + scale + " " + PIG);
+			context.waitTicks(30);
+			context.takeScreenshot("pehkui-name-tag-scale-" + scale);
+		}
+		sp.getServer().runCommand("scale set pehkui:base 1 " + PIG);
+		context.waitTicks(30);
+	}
+
 	private void testHeldItemRendering(ClientGameTestContext context, TestSingleplayerContext sp)
 	{
 		sp.getServer().runCommand("item replace entity @p weapon.mainhand with diamond");

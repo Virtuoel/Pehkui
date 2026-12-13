@@ -14,6 +14,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 import virtuoel.pehkui.util.PehkuiRenderStateExtensions;
 import virtuoel.pehkui.util.ScaleUtils;
@@ -38,10 +39,21 @@ public class EntityRendererMixin<T extends Entity, S extends EntityRenderState>
 			ScaleUtils.getEyeHeightScale(entity, tickDelta)
 		);
 		
-		// The name tag attachment comes from the scaled dimensions, and the name tag is submitted inside the scaled pose.
-		if (state.nameTagAttachment != null && (widthScale != 1.0F || heightScale != 1.0F))
+	}
+
+	@WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))
+	private void pehkui$submit$nameDisplay(EntityRenderer<T, S> renderer, S state, PoseStack matrices, SubmitNodeCollector collector, CameraRenderState camera, Operation<Void> original)
+	{
+		final PehkuiRenderStateExtensions scales = (PehkuiRenderStateExtensions) state;
+		matrices.pushPose();
+		matrices.scale(1.0F / scales.pehkui_getModelWidthScale(), 1.0F / scales.pehkui_getModelHeightScale(), 1.0F / scales.pehkui_getModelWidthScale());
+		try
 		{
-			state.nameTagAttachment = state.nameTagAttachment.multiply(1.0F / widthScale, 1.0F / heightScale, 1.0F / widthScale);
+			original.call(renderer, state, matrices, collector, camera);
+		}
+		finally
+		{
+			matrices.popPose();
 		}
 	}
 	
