@@ -14,12 +14,12 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.MappingResolver;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.world.entity.Entity;
@@ -99,7 +99,7 @@ public final class ReflectionUtils
 			
 			if (is1204Minus && ModLoaderUtils.isModLoaded("fabric-networking-api-v1"))
 			{
-				m = ServerPlayNetworking.class.getMethod("createS2CPacket", ResourceLocation.class, FriendlyByteBuf.class);
+				m = ServerPlayNetworking.class.getMethod("createS2CPacket", Identifier.class, FriendlyByteBuf.class);
 				h.put(7, lookup.unreflect(m));
 			}
 			
@@ -109,9 +109,9 @@ public final class ReflectionUtils
 				m = Mob.class.getMethod(mapped);
 				h.put(8, lookup.unreflect(m));
 				
-				h.put(9, lookup.unreflectConstructor(ResourceLocation.class.getDeclaredConstructor(String.class)));
+				h.put(9, lookup.unreflectConstructor(Identifier.class.getDeclaredConstructor(String.class)));
 				
-				h.put(10, lookup.unreflectConstructor(ResourceLocation.class.getDeclaredConstructor(String.class, String.class)));
+				h.put(10, lookup.unreflectConstructor(Identifier.class.getDeclaredConstructor(String.class, String.class)));
 			}
 		}
 		catch (NoSuchMethodException | SecurityException | ClassNotFoundException | IllegalAccessException | NoSuchFieldException e)
@@ -134,7 +134,7 @@ public final class ReflectionUtils
 		CONSTRUCT_ID_FROM_STRINGS = h.get(10);
 	}
 	
-	public static Packet<ClientCommonPacketListener> createS2CPacket(ResourceLocation channelName, FriendlyByteBuf buf)
+	public static Packet<ClientCommonPacketListener> createS2CPacket(Identifier channelName, FriendlyByteBuf buf)
 	{
 		try
 		{
@@ -146,15 +146,15 @@ public final class ReflectionUtils
 		}
 	}
 	
-	public static ResourceLocation constructIdentifier(final String id)
+	public static Identifier constructIdentifier(final String id)
 	{
 		if (CONSTRUCT_ID_FROM_STRING != null)
 		{
 			try
 			{
-				return (ResourceLocation) CONSTRUCT_ID_FROM_STRING.invoke(id);
+				return (Identifier) CONSTRUCT_ID_FROM_STRING.invoke(id);
 			}
-			catch (final ResourceLocationException e)
+			catch (final IdentifierException e)
 			{
 				throw e;
 			}
@@ -164,18 +164,18 @@ public final class ReflectionUtils
 			}
 		}
 		
-		return ResourceLocation.parse(id);
+		return Identifier.parse(id);
 	}
 	
-	public static ResourceLocation constructIdentifier(final String namespace, final String path)
+	public static Identifier constructIdentifier(final String namespace, final String path)
 	{
 		if (CONSTRUCT_ID_FROM_STRINGS != null)
 		{
 			try
 			{
-				return (ResourceLocation) CONSTRUCT_ID_FROM_STRINGS.invoke(namespace, path);
+				return (Identifier) CONSTRUCT_ID_FROM_STRINGS.invoke(namespace, path);
 			}
-			catch (final ResourceLocationException e)
+			catch (final IdentifierException e)
 			{
 				throw e;
 			}
@@ -185,7 +185,7 @@ public final class ReflectionUtils
 			}
 		}
 		
-		return ResourceLocation.fromNamespaceAndPath(namespace, path);
+		return Identifier.fromNamespaceAndPath(namespace, path);
 	}
 	
 	public static @Nullable Entity getHoldingEntity(final Entity leashed)

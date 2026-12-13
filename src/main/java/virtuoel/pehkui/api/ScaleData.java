@@ -15,7 +15,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import virtuoel.pehkui.util.PehkuiEntityExtensions;
@@ -466,7 +466,7 @@ public class ScaleData
 		
 		for (final ScaleModifier modifier : this.differingModifierCache)
 		{
-			buffer.writeResourceLocation(ScaleRegistries.getId(ScaleRegistries.SCALE_MODIFIERS, modifier));
+			buffer.writeIdentifier(ScaleRegistries.getId(ScaleRegistries.SCALE_MODIFIERS, modifier));
 		}
 		
 		buf.writeByte(this.persistent == null ? -1 : this.persistent ? 1 : 0);
@@ -474,7 +474,7 @@ public class ScaleData
 		if (this.easing != null)
 		{
 			buf.writeBoolean(true);
-			buffer.writeResourceLocation(ScaleRegistries.getId(ScaleRegistries.SCALE_EASINGS, this.easing));
+			buffer.writeIdentifier(ScaleRegistries.getId(ScaleRegistries.SCALE_EASINGS, this.easing));
 		}
 		else
 		{
@@ -498,7 +498,7 @@ public class ScaleData
 		
 		this.persistent = tag.contains("persistent") ? tag.getBoolean("persistent") : null;
 		
-		this.easing = tag.contains("easing") ? ScaleRegistries.getEntry(ScaleRegistries.SCALE_EASINGS, ResourceLocation.tryParse(tag.getString("easing"))) : null;
+		this.easing = tag.contains("easing") ? ScaleRegistries.getEntry(ScaleRegistries.SCALE_EASINGS, Identifier.tryParse(tag.getString("easing"))) : null;
 		
 		this.trackModifierChanges = false;
 		
@@ -513,19 +513,19 @@ public class ScaleData
 			final ListTag modifiers = (ListTag) tag.get("baseValueModifiers");
 			final byte elementType = modifiers.getElementType();
 			
-			ResourceLocation id;
+			Identifier id;
 			ScaleModifier modifier;
 			for (int i = 0; i < modifiers.size(); i++)
 			{
 				if (elementType == Tag.TAG_STRING)
 				{
-					id = ResourceLocation.tryParse(modifiers.getString(i));
+					id = Identifier.tryParse(modifiers.getString(i));
 					modifier = ScaleRegistries.getEntry(ScaleRegistries.SCALE_MODIFIERS, id);
 				}
 				else if (elementType == Tag.TAG_COMPOUND)
 				{
 					final CompoundTag compound = modifiers.getCompound(i);
-					id = ResourceLocation.tryParse(compound.getString("id"));
+					id = Identifier.tryParse(compound.getString("id"));
 					modifier = ScaleRegistries.getEntry(ScaleRegistries.SCALE_MODIFIERS, id);
 				}
 				else

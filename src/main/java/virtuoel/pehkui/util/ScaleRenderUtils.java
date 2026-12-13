@@ -25,7 +25,7 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -94,7 +94,7 @@ public class ScaleRenderUtils
 					mapped = "net.fabricmc.fabric.api.networking.v1.PacketSender";
 					classes[0] = Class.forName(mapped);
 					
-					m = networkingClass.getMethod("registerGlobalReceiver", ResourceLocation.class, handlerClass);
+					m = networkingClass.getMethod("registerGlobalReceiver", Identifier.class, handlerClass);
 					methods.put(2, m);
 					
 					m = handlerClass.getDeclaredMethod("receive", Minecraft.class, ClientPacketListener.class, FriendlyByteBuf.class, classes[0]);
@@ -133,7 +133,7 @@ public class ScaleRenderUtils
 		GET_TICK_DELTA = handles.get(6);
 	}
 	
-	public static void registerPacketHandler(ResourceLocation id, Class<?> clazz, String methodName)
+	public static void registerPacketHandler(Identifier id, Class<?> clazz, String methodName)
 	{
 		if (REGISTER_GLOBAL_RECEIVER != null && RECEIVE_TYPE != null && FACTORY_METHOD_TYPE != null && PACKET_SENDER != null)
 		{
@@ -344,7 +344,7 @@ public class ScaleRenderUtils
 		{
 			if (force || !loggedEntityTypes.contains(lastRenderedEntity))
 			{
-				final ResourceLocation id = EntityType.getKey(lastRenderedEntity);
+				final Identifier id = EntityType.getKey(lastRenderedEntity);
 				
 				Pehkui.LOGGER.error("[{}]: Did something cancel entity rendering early? Matrix stack was not popped after rendering entity {}.", Pehkui.MOD_ID, id);
 				
@@ -378,7 +378,7 @@ public class ScaleRenderUtils
 		
 		if (lastRenderedEntity != null)
 		{
-			final ResourceLocation id = EntityType.getKey(lastRenderedEntity);
+			final Identifier id = EntityType.getKey(lastRenderedEntity);
 			
 			section.setDetail("pehkui:debug/render/entity", id);
 		}
