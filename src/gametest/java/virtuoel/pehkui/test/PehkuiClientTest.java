@@ -179,6 +179,8 @@ public class PehkuiClientTest implements FabricClientGameTest
 		{
 			sp.getServer().runCommand("scale set pehkui:base " + scale + " " + PIG);
 			context.waitTicks(30);
+			context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+			context.waitTicks(2);
 			context.takeScreenshot("pehkui-name-tag-scale-" + scale);
 		}
 		sp.getServer().runCommand("scale set pehkui:base 1 " + PIG);
