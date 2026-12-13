@@ -48,6 +48,12 @@ public class PehkuiClientTest implements FabricClientGameTest
 	@Override
 	public void runTest(ClientGameTestContext context)
 	{
+		String external = System.getenv("PEHKUI_TEST_SERVER");
+		if (external != null && !external.isBlank())
+		{
+			checkExternalServer(context, external);
+			return;
+		}
 		try (TestSingleplayerContext sp = context.worldBuilder().adjustSettings(settings -> settings.setAllowCommands(true)).create())
 		{
 			sp.getConnection().waitForChunksRender();
@@ -320,6 +326,39 @@ public class PehkuiClientTest implements FabricClientGameTest
 		}
 	}
 	
+	/**
+	 * Joins a separately started dedicated server (./gradlew runServer) whose JVM has no client classes.
+	 * The server must list Player0 in ops.json.
+	 */
+	private static void checkExternalServer(ClientGameTestContext context, String address)
+	{
+		System.out.println("[pehkui-test] joining external server " + address);
+		context.runOnClient(mc -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new net.minecraft.client.gui.screens.TitleScreen(), mc,
+			net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(address),
+			new net.minecraft.client.multiplayer.ServerData("Pehkui test server", address, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null));
+		context.waitFor(mc -> mc.level != null && mc.player != null, 1200);
+		context.waitTicks(20);
+		float width = context.computeOnClient(mc -> mc.player.getBbWidth());
+		context.runOnClient(mc -> mc.player.connection.sendCommand("scale set pehkui:base 2 @s"));
+		context.waitFor(mc -> Math.abs(ScaleTypes.BASE.getScaleData(mc.player).getScale() - 2.0F) < 0.001F, 200);
+		check(true, "the external server synced a base scale of 2 to the client");
+		float scaledWidth = context.computeOnClient(mc -> mc.player.getBbWidth());
+		System.out.println("[pehkui-test] external server player width " + width + " -> " + scaledWidth);
+		check(Math.abs(scaledWidth - width * 2.0F) < 0.01F, "the client player's hitbox doubled on the external server");
+		context.runOnClient(mc -> mc.player.connection.sendCommand("summon pig ~2 ~ ~ {Tags:[\"pehkui_ext\"]}"));
+		context.runOnClient(mc -> mc.player.connection.sendCommand("scale set pehkui:height 3 @e[tag=pehkui_ext,limit=1]"));
+		context.waitFor(mc -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, mc.player.getBoundingBox().inflate(8))
+			.stream().anyMatch(p -> Math.abs(ScaleTypes.HEIGHT.getScaleData(p).getScale() - 3.0F) < 0.001F), 200);
+		check(true, "the external server synced a height scale of 3 on a pig");
+		context.runOnClient(mc -> mc.player.connection.sendCommand("kill @e[tag=pehkui_ext]"));
+		context.runOnClient(mc -> mc.player.connection.sendCommand("scale reset @s"));
+		context.waitFor(mc -> Math.abs(ScaleTypes.BASE.getScaleData(mc.player).getScale() - 1.0F) < 0.001F, 200);
+		check(true, "resetting the scale on the external server reaches the client");
+		context.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.network.chat.Component.literal("Leaving the test server")));
+		context.waitFor(mc -> mc.level == null, 600);
+		context.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+	}
+
 	private static void check(boolean condition, String what)
 	{
 		if (!condition)
