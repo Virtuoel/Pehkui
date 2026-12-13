@@ -67,6 +67,7 @@ public class PehkuiClientTest implements FabricClientGameTest
 			testSavedScaleData(sp);
 			testEntityRendering(context, sp);
 			testHeldItemRendering(context, sp);
+			testSulfurCube(context, sp);
 		}
 	}
 	
@@ -192,6 +193,49 @@ public class PehkuiClientTest implements FabricClientGameTest
 		check(large > normal, "held item is drawn larger at held item scale 2");
 		
 		sp.getServer().runCommand("scale reset @p");
+	}
+	
+	/**
+	 * A cube that carries a block is pushed by players whose center is within 1.3 blocks of its center.
+	 * At base scale 6 a player touching its side is farther than that, so Pehkui scales the check.
+	 */
+	private void testSulfurCube(ClientGameTestContext context, TestSingleplayerContext sp)
+	{
+		sp.getServer().runCommand("summon sulfur_cube 4.5 100 9.5 {NoAI:1b,Silent:1b,Tags:[\"pehkui_cube\"]}");
+		sp.getServer().runCommand("scale set pehkui:base 6 @e[type=sulfur_cube,tag=pehkui_cube,limit=1]");
+		context.waitTicks(30);
+		final double[] push = sp.getServer().computeOnServer(server ->
+		{
+			final net.minecraft.world.entity.monster.cubemob.SulfurCube cube = server.overworld().getEntities(EntityTypeTest.forClass(net.minecraft.world.entity.monster.cubemob.SulfurCube.class), e -> e.entityTags().contains("pehkui_cube")).get(0);
+			cube.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE));
+			final net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+			// Stand the player against the cube's east face, walking into it.
+			final double touching = cube.getBbWidth() / 2.0 + player.getBbWidth() / 2.0 - 0.05;
+			player.teleportTo(cube.getX() + touching, cube.getY(), cube.getZ());
+			try
+			{
+				final Field movement = net.minecraft.server.level.ServerPlayer.class.getDeclaredField("lastKnownClientMovement");
+				movement.setAccessible(true);
+				movement.set(player, new net.minecraft.world.phys.Vec3(-0.2, 0.0, 0.0));
+			}
+			catch (ReflectiveOperationException e)
+			{
+				throw new AssertionError("Could not set the player's movement", e);
+			}
+			cube.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			cube.playerTouch(player);
+			return new double[] { cube.getBbWidth(), touching, cube.getDeltaMovement().x };
+		});
+		System.out.println("[pehkui-test] sulfur cube width " + push[0] + ", player center " + push[1] + " blocks away, push velocity x " + push[2]);
+		check(push[1] > 1.3, "a player touching the side of a base scale 6 sulfur cube is more than 1.3 blocks from its center");
+		check(push[2] < -0.001, "that player still pushes the cube away");
+		
+		sp.getServer().runCommand("tp @p 4.5 101 0.5 0 15");
+		context.runOnClient(mc -> mc.gui.hud.toggle());
+		context.waitTicks(20);
+		context.takeScreenshot("pehkui-sulfur-cube-scale-6");
+		context.runOnClient(mc -> mc.gui.hud.toggle());
+		sp.getServer().runCommand("kill @e[type=sulfur_cube]");
 	}
 	
 	private static Pig pig(MinecraftServer server)

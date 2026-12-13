@@ -89,6 +89,7 @@
 		"compat121plus.ExplosiveProjectileEntityMixin",
 		"compat121plus.PersistentProjectileEntityMixin",
 		"compat121plus.PreEntityTickMixin",
+		"compat121plus.SulfurCubeEntityMixin",
 		"identity.compat.PlayerEntityMixin",
 		"identity.compat118plus.PlayerIdentityMixin",
 		"magna.compat.ReachDistanceHelperMixin",
