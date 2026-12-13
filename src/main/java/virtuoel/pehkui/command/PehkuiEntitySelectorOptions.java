@@ -1,7 +1,7 @@
 package virtuoel.pehkui.command;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -28,40 +28,40 @@ public class PehkuiEntitySelectorOptions
 	
 	public static void register()
 	{
-		EntitySelectorOptionsInvoker.callPutOption(
+		EntitySelectorOptionsInvoker.callRegister(
 			Pehkui.id("scale").toString().replace(':', '.'),
 			r -> cast(r).pehkui_setScaleRange(MinMaxBounds.Doubles.fromReader(r.getReader())),
 			r -> ReflectionUtils.isDummy(cast(r).pehkui_getScaleRange()),
 			SCALE_RANGE_DESCRIPTION
 		);
 		
-		EntitySelectorOptionsInvoker.callPutOption(
+		EntitySelectorOptionsInvoker.callRegister(
 			Pehkui.id("scale_type").toString().replace(':', '.'),
 			r -> cast(r).pehkui_setScaleType(parseScaleType(r)),
 			r -> cast(r).pehkui_getScaleType() == ScaleTypes.INVALID,
 			SCALE_TYPE_DESCRIPTION
 		);
 		
-		EntitySelectorOptionsInvoker.callPutOption(
+		EntitySelectorOptionsInvoker.callRegister(
 			Pehkui.id("computed_scale").toString().replace(':', '.'),
 			r -> cast(r).pehkui_setComputedScaleRange(MinMaxBounds.Doubles.fromReader(r.getReader())),
 			r -> ReflectionUtils.isDummy(cast(r).pehkui_getComputedScaleRange()),
 			SCALE_RANGE_DESCRIPTION
 		);
 		
-		EntitySelectorOptionsInvoker.callPutOption(
+		EntitySelectorOptionsInvoker.callRegister(
 			Pehkui.id("computed_scale_type").toString().replace(':', '.'),
 			r -> cast(r).pehkui_setComputedScaleType(parseScaleType(r)),
 			r -> cast(r).pehkui_getComputedScaleType() == ScaleTypes.INVALID,
 			SCALE_TYPE_DESCRIPTION
 		);
 		
-		EntitySelectorOptionsInvoker.callPutOption(
+		EntitySelectorOptionsInvoker.callRegister(
 			Pehkui.id("scale_nbt").toString().replace(':', '.'),
 			r ->
 			{
 				final boolean negated = r.shouldInvertValue();
-				final CompoundTag parsed = (new TagParser(r.getReader())).readStruct();
+				final CompoundTag parsed = TagParser.parseCompoundAsArgument(r.getReader());
 				r.addPredicate(entity ->
 				{
 					final CompoundTag nbt = ((PehkuiEntityExtensions) entity).pehkui_writeScaleNbt(new CompoundTag());

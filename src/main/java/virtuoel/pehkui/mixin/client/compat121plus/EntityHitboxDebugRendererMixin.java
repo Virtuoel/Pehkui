@@ -1,23 +1,28 @@
 package virtuoel.pehkui.mixin.client.compat121plus;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import virtuoel.pehkui.util.ScaleRenderUtils;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(EntityRenderDispatcher.class)
-public class EntityRenderDispatcherMixin
+@Mixin(EntityHitboxDebugRenderer.class)
+public class EntityHitboxDebugRendererMixin
 {
-	@Inject(method = "renderHitbox", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLineBox(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/phys/AABB;FFFF)V", ordinal = 0))
-	private static void pehkui$renderHitbox(PoseStack matrices, VertexConsumer vertices, Entity entity, float tickDelta, float red, float green, float blue, CallbackInfo ci)
+	@Inject(method = "showHitboxes", at = @At("HEAD"))
+	private void pehkui$showHitboxes(Entity entity, float tickDelta, boolean isServerEntity, CallbackInfo info)
 	{
+		if (isServerEntity)
+		{
+			return;
+		}
+		
 		final float interactionWidth = ScaleUtils.getInteractionBoxWidthScale(entity);
 		final float interactionHeight = ScaleUtils.getInteractionBoxHeightScale(entity);
 		final float margin = entity.getPickRadius();
@@ -32,10 +37,11 @@ public class EntityRenderDispatcherMixin
 			final double scaledMarginWidth = margin * interactionWidth;
 			final double scaledMarginHeight = margin * interactionHeight;
 			
-			bounds = bounds.inflate(scaledXLength + scaledMarginWidth, scaledYLength + scaledMarginHeight, scaledZLength + scaledMarginWidth)
-				.move(-entity.getX(), -entity.getY(), -entity.getZ());
+			final Vec3 offset = entity.getPosition(tickDelta).subtract(entity.position());
 			
-			ScaleRenderUtils.renderInteractionBox(matrices, vertices, bounds);
+			bounds = bounds.inflate(scaledXLength + scaledMarginWidth, scaledYLength + scaledMarginHeight, scaledZLength + scaledMarginWidth).move(offset);
+			
+			ScaleRenderUtils.renderInteractionBox(bounds);
 		}
 	}
 }

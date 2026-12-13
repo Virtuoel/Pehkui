@@ -1,6 +1,6 @@
 package virtuoel.pehkui.mixin;
 
-import net.minecraft.advancements.critereon.NbtPredicate;
+import net.minecraft.advancements.predicates.NbtPredicate;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;

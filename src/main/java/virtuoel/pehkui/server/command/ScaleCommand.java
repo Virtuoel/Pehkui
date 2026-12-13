@@ -17,6 +17,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -51,7 +52,7 @@ public class ScaleCommand
 		
 		final LiteralArgumentBuilder<CommandSourceStack> builder =
 			Commands.literal("scale")
-			.requires(source -> source.hasPermission(2));
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 		
 		registerOperation(builder);
 		registerRandomize(builder);
@@ -70,8 +71,8 @@ public class ScaleCommand
 	private static LiteralArgumentBuilder<CommandSourceStack> registerOperation(final LiteralArgumentBuilder<CommandSourceStack> builder)
 	{
 		builder
-			.then(Commands.argument("operation", ScaleOperationArgumentType.operation())
-				.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+			.then(ScaleOperationArgumentType.argument("operation")
+				.then(ScaleTypeArgumentType.argument("scale_type")
 					.then(Commands.argument("value", FloatArgumentType.floatArg())
 						.then(Commands.argument("targets", EntityArgument.entities())
 							.executes(context ->
@@ -142,10 +143,10 @@ public class ScaleCommand
 	{
 		builder
 			.then(Commands.literal("randomize")
-				.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
-					.then(Commands.argument("minOperation", ScaleOperationArgumentType.operation())
+				.then(ScaleTypeArgumentType.argument("scale_type")
+					.then(ScaleOperationArgumentType.argument("minOperation")
 						.then(Commands.argument("minValue", FloatArgumentType.floatArg())
-							.then(Commands.argument("maxOperation", ScaleOperationArgumentType.operation())
+							.then(ScaleOperationArgumentType.argument("maxOperation")
 								.then(Commands.argument("maxValue", FloatArgumentType.floatArg())
 									.then(Commands.argument("targets", EntityArgument.entities())
 										.executes(context ->
@@ -221,7 +222,7 @@ public class ScaleCommand
 	{
 		builder
 			.then(Commands.literal("get")
-				.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+				.then(ScaleTypeArgumentType.argument("scale_type")
 					.then(Commands.argument("entity", EntityArgument.entity())
 						.then(Commands.argument("scalingFactor", FloatArgumentType.floatArg())
 							.executes(context ->
@@ -308,7 +309,7 @@ public class ScaleCommand
 	{
 		builder
 			.then(Commands.literal("compute")
-				.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+				.then(ScaleTypeArgumentType.argument("scale_type")
 					.then(Commands.argument("entity", EntityArgument.entity())
 						.then(Commands.argument("scalingFactor", FloatArgumentType.floatArg())
 							.executes(context ->
@@ -359,7 +360,7 @@ public class ScaleCommand
 	{
 		builder
 			.then(Commands.literal("reset")
-				.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+				.then(ScaleTypeArgumentType.argument("scale_type")
 					.then(Commands.argument("targets", EntityArgument.entities())
 						.executes(context ->
 						{
@@ -425,7 +426,7 @@ public class ScaleCommand
 		builder
 			.then(Commands.literal("modifier")
 				.then(Commands.literal("get")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("entity", EntityArgument.entity())
 							.executes(context ->
 							{
@@ -452,8 +453,8 @@ public class ScaleCommand
 					)
 				)
 				.then(Commands.literal("add")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
-						.then(Commands.argument("scale_modifier", ScaleModifierArgumentType.scaleModifier())
+					.then(ScaleTypeArgumentType.argument("scale_type")
+						.then(ScaleModifierArgumentType.argument("scale_modifier")
 							.then(Commands.argument("targets", EntityArgument.entities())
 								.executes(context ->
 								{
@@ -481,8 +482,8 @@ public class ScaleCommand
 					)
 				)
 				.then(Commands.literal("remove")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
-						.then(Commands.argument("scale_modifier", ScaleModifierArgumentType.scaleModifier())
+					.then(ScaleTypeArgumentType.argument("scale_type")
+						.then(ScaleModifierArgumentType.argument("scale_modifier")
 							.then(Commands.argument("targets", EntityArgument.entities())
 								.executes(context ->
 								{
@@ -510,7 +511,7 @@ public class ScaleCommand
 					)
 				)
 				.then(Commands.literal("reset")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("targets", EntityArgument.entities())
 							.executes(context ->
 							{
@@ -552,7 +553,7 @@ public class ScaleCommand
 		builder
 			.then(Commands.literal("delay")
 				.then(Commands.literal("set")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("ticks", IntegerArgumentType.integer())
 							.then(Commands.argument("targets", EntityArgument.entities())
 								.executes(context ->
@@ -612,7 +613,7 @@ public class ScaleCommand
 					)
 				)
 				.then(Commands.literal("get")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("entity", EntityArgument.entity())
 							.executes(context ->
 							{
@@ -646,7 +647,7 @@ public class ScaleCommand
 					})
 				)
 				.then(Commands.literal("reset")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("targets", EntityArgument.entities())
 							.executes(context ->
 							{
@@ -719,8 +720,8 @@ public class ScaleCommand
 		builder
 			.then(Commands.literal("easing")
 				.then(Commands.literal("set")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
-						.then(Commands.argument("easing", ScaleEasingArgumentType.scaleEasing())
+					.then(ScaleTypeArgumentType.argument("scale_type")
+						.then(ScaleEasingArgumentType.argument("easing")
 							.then(Commands.argument("targets", EntityArgument.entities())
 								.executes(context ->
 								{
@@ -752,7 +753,7 @@ public class ScaleCommand
 					)
 				)
 				.then(Commands.literal("get")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("entity", EntityArgument.entity())
 							.executes(context ->
 							{
@@ -786,7 +787,7 @@ public class ScaleCommand
 					})
 				)
 				.then(Commands.literal("reset")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("targets", EntityArgument.entities())
 							.executes(context ->
 							{
@@ -853,7 +854,7 @@ public class ScaleCommand
 		builder
 			.then(Commands.literal("persist")
 				.then(Commands.literal("set")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("enabled", BoolArgumentType.bool())
 							.then(Commands.argument("targets", EntityArgument.entities())
 								.executes(context ->
@@ -917,7 +918,7 @@ public class ScaleCommand
 					)
 				)
 				.then(Commands.literal("get")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("entity", EntityArgument.entity())
 							.executes(context ->
 							{
@@ -937,7 +938,7 @@ public class ScaleCommand
 					)
 				)
 				.then(Commands.literal("reset")
-					.then(Commands.argument("scale_type", ScaleTypeArgumentType.scaleType())
+					.then(ScaleTypeArgumentType.argument("scale_type")
 						.then(Commands.argument("targets", EntityArgument.entities())
 							.executes(context ->
 							{

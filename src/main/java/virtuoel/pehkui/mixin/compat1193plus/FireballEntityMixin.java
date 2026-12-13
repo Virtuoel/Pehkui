@@ -1,7 +1,7 @@
 package virtuoel.pehkui.mixin.compat1193plus;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;

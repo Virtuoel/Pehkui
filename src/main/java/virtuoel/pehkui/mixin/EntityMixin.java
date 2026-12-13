@@ -2,16 +2,19 @@ package virtuoel.pehkui.mixin;
 
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -84,9 +87,15 @@ public abstract class EntityMixin implements PehkuiEntityExtensions
 		pehkui_shouldIgnoreScaleNbt = ignore;
 	}
 	
+	@Unique
+	private static final String PEHKUI_SCALE_DATA_KEY = Pehkui.MOD_ID + ":scale_data_types";
+	
 	@Inject(at = @At("HEAD"), method = "load")
-	private void pehkui$readNbt(CompoundTag tag, CallbackInfo info)
+	private void pehkui$readNbt(ValueInput input, CallbackInfo info)
 	{
+		final CompoundTag tag = new CompoundTag();
+		input.read(PEHKUI_SCALE_DATA_KEY, CompoundTag.CODEC).ifPresent(data -> tag.put(PEHKUI_SCALE_DATA_KEY, data));
+		input.read("UUID", UUIDUtil.CODEC).ifPresent(uuid -> tag.store("UUID", UUIDUtil.CODEC, uuid));
 		pehkui_readScaleNbt(tag);
 	}
 	
@@ -98,9 +107,8 @@ public abstract class EntityMixin implements PehkuiEntityExtensions
 			return;
 		}
 		
-		if (nbt.contains(Pehkui.MOD_ID + ":scale_data_types", Tag.TAG_COMPOUND) && !DebugCommand.unmarkEntityForScaleReset((Entity) (Object) this, nbt))
+		if (nbt.get(PEHKUI_SCALE_DATA_KEY) instanceof CompoundTag typeData && !DebugCommand.unmarkEntityForScaleReset((Entity) (Object) this, nbt.read("UUID", UUIDUtil.CODEC).orElse(null)))
 		{
-			final CompoundTag typeData = nbt.getCompound(Pehkui.MOD_ID + ":scale_data_types");
 			
 			String key;
 			ScaleData scaleData;
@@ -108,19 +116,22 @@ public abstract class EntityMixin implements PehkuiEntityExtensions
 			{
 				key = entry.getKey().toString();
 				
-				if (typeData.contains(key, Tag.TAG_COMPOUND))
+				if (typeData.get(key) instanceof CompoundTag data)
 				{
 					scaleData = pehkui_getScaleData(entry.getValue());
-					scaleData.readNbt(typeData.getCompound(key));
+					scaleData.readNbt(data);
 				}
 			}
 		}
 	}
 	
 	@Inject(at = @At("HEAD"), method = "saveWithoutId")
-	private void pehkui$writeNbt(CompoundTag tag, CallbackInfoReturnable<CompoundTag> info)
+	private void pehkui$writeNbt(ValueOutput output, CallbackInfo info)
 	{
-		pehkui_writeScaleNbt(tag);
+		if (pehkui_writeScaleNbt(new CompoundTag()).get(PEHKUI_SCALE_DATA_KEY) instanceof CompoundTag data)
+		{
+			output.store(PEHKUI_SCALE_DATA_KEY, CompoundTag.CODEC, data);
+		}
 	}
 	
 	@Override
@@ -149,7 +160,7 @@ public abstract class EntityMixin implements PehkuiEntityExtensions
 		
 		if (typeData.size() > 0)
 		{
-			nbt.put(Pehkui.MOD_ID + ":scale_data_types", typeData);
+			nbt.put(PEHKUI_SCALE_DATA_KEY, typeData);
 		}
 		
 		return nbt;

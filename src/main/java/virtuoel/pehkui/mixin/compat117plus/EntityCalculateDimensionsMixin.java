@@ -10,6 +10,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -24,11 +25,11 @@ public abstract class EntityCalculateDimensionsMixin
 	private void pehkui$calculateDimensions(CallbackInfo info, @Local(ordinal = 0) EntityDimensions previous, @Local(ordinal = 1) EntityDimensions current)
 	{
 		final Entity self = (Entity) (Object) this;
-		final Level world = self.getCommandSenderWorld();
+		final Level world = self.level();
 		
 		final float currentWidth = ReflectionUtils.getDimensionsWidth(current);
 		final float previousWidth = ReflectionUtils.getDimensionsWidth(previous);
-		if (world.isClientSide && self.getType() == EntityType.PLAYER && currentWidth > previousWidth)
+		if (world.isClientSide() && self.getType() == EntityTypes.PLAYER && currentWidth > previousWidth)
 		{
 			final double prevW = Math.min(previousWidth, 4.0D);
 			final double prevH = Math.min(ReflectionUtils.getDimensionsHeight(previous), 4.0D);

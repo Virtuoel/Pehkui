@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -18,6 +19,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -28,7 +30,9 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -40,7 +44,6 @@ import virtuoel.pehkui.network.DebugPayload;
 import virtuoel.pehkui.util.CommandUtils;
 import virtuoel.pehkui.util.ConfigSyncUtils;
 import virtuoel.pehkui.util.I18nUtils;
-import virtuoel.pehkui.util.NbtCompoundExtensions;
 import virtuoel.pehkui.util.ReflectionUtils;
 import virtuoel.pehkui.util.VersionUtils;
 
@@ -50,7 +53,7 @@ public class DebugCommand
 	{
 		final LiteralArgumentBuilder<CommandSourceStack> builder =
 			Commands.literal("scale")
-			.requires(source -> source.hasPermission(2));
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 		
 		builder.then(Commands.literal("debug")
 			.then(ConfigSyncUtils.registerConfigCommands())
@@ -95,22 +98,7 @@ public class DebugCommand
 					.then(Commands.literal("garbage_collect")
 						.executes(context ->
 						{
-							final Packet<?> packet;
-							
-							if (VersionUtils.MINOR > 20 || (VersionUtils.MINOR == 20 && VersionUtils.PATCH >= 5))
-							{
-								packet = ServerPlayNetworking.createS2CPacket((CustomPacketPayload) (Object) new DebugPayload(PacketType.GARBAGE_COLLECT));
-							}
-							else
-							{
-								final FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-								
-								new DebugPacket(PacketType.GARBAGE_COLLECT).write(buffer);
-								
-								packet = ReflectionUtils.createS2CPacket(Pehkui.DEBUG_PACKET, buffer);
-							}
-							
-							ReflectionUtils.sendPacket(context.getSource().getPlayerOrException().connection, packet);
+							ServerPlayNetworking.send(context.getSource().getPlayerOrException(), new DebugPayload(PacketType.GARBAGE_COLLECT));
 							
 							System.gc();
 							
@@ -139,23 +127,21 @@ public class DebugCommand
 	private static final Collection<UUID> MARKED_UUIDS = new HashSet<>();
 	private static final Collection<String> MARKED_USERNAMES = new HashSet<>();
 	
-	public static boolean unmarkEntityForScaleReset(final Entity entity, final CompoundTag nbt)
+	public static boolean unmarkEntityForScaleReset(final Entity entity, @Nullable final UUID uuid)
 	{
-		if (entity instanceof Player && MARKED_USERNAMES.remove(((Player) entity).getGameProfile().getName().toLowerCase(Locale.ROOT)))
+		if (entity instanceof Player player && MARKED_USERNAMES.remove(player.getGameProfile().name().toLowerCase(Locale.ROOT)))
 		{
 			return true;
 		}
 		
-		final NbtCompoundExtensions compound = ((NbtCompoundExtensions) nbt);
-		
-		return compound.pehkui_containsUuid("UUID") && MARKED_UUIDS.remove(compound.pehkui_getUuid("UUID"));
+		return uuid != null && MARKED_UUIDS.remove(uuid);
 	}
 	
 	private static final List<EntityType<? extends Entity>> TYPES = Arrays.asList(
-		EntityType.ZOMBIE,
-		EntityType.CREEPER,
-		EntityType.END_CRYSTAL,
-		EntityType.BLAZE
+		EntityTypes.ZOMBIE,
+		EntityTypes.CREEPER,
+		EntityTypes.END_CRYSTAL,
+		EntityTypes.BLAZE
 	);
 	
 	private static int runTests(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
@@ -176,15 +162,14 @@ public class DebugCommand
 		Vec3 pos = entity.position();
 		BlockPos.MutableBlockPos mut = new BlockPos.MutableBlockPos(pos.x, pos.y, pos.z).move(dir, distance).move(left, width / 2);
 		
-		Level w = entity.getCommandSenderWorld();
+		Level w = entity.level();
 		
 		for (EntityType<?> t : TYPES)
 		{
 			w.setBlockAndUpdate(mut, Blocks.POLISHED_ANDESITE.defaultBlockState());
-			final Entity e = t.create(w);
+			final Entity e = t.create(w, EntitySpawnReason.COMMAND);
 			
-			e.absMoveTo(mut.getX() + 0.5, mut.getY() + 1, mut.getZ() + 0.5, opposite.toYRot(), 0);
-			e.moveTo(mut.getX() + 0.5, mut.getY() + 1, mut.getZ() + 0.5, opposite.toYRot(), 0);
+			e.snapTo(mut.getX() + 0.5, mut.getY() + 1, mut.getZ() + 0.5, opposite.toYRot(), 0);
 			e.setYHeadRot(opposite.toYRot());
 			
 			e.addTag("pehkui");
@@ -216,22 +201,7 @@ public class DebugCommand
 		final Entity executor = context.getSource().getEntity();
 		if (executor instanceof ServerPlayer)
 		{
-			final Packet<?> packet;
-			
-			if (VersionUtils.MINOR > 20 || (VersionUtils.MINOR == 20 && VersionUtils.PATCH >= 5))
-			{
-				packet = ServerPlayNetworking.createS2CPacket((CustomPacketPayload) (Object) new DebugPayload(PacketType.MIXIN_AUDIT));
-			}
-			else
-			{
-				final FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-				
-				new DebugPacket(PacketType.MIXIN_AUDIT).write(buffer);
-				
-				packet = ReflectionUtils.createS2CPacket(Pehkui.DEBUG_PACKET, buffer);
-			}
-			
-			ReflectionUtils.sendPacket(((ServerPlayer) executor).connection, packet);
+			ServerPlayNetworking.send(((ServerPlayer) executor), new DebugPayload(PacketType.MIXIN_AUDIT));
 		}
 		
 		CommandUtils.sendFeedback(context.getSource(), () -> I18nUtils.translate("commands.pehkui.debug.audit.start", "Starting Mixin environment audit..."), false);

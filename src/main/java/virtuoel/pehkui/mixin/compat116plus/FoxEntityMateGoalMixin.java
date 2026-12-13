@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
-import net.minecraft.world.entity.animal.Fox;
+import net.minecraft.world.entity.animal.fox.Fox;
 import virtuoel.pehkui.util.ScaleUtils;
 
 @Mixin(targets = "net.minecraft.world.entity.animal.Fox$FoxBreedGoal")

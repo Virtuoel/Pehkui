@@ -1,30 +1,32 @@
 package virtuoel.pehkui.mixin.client.compat115plus;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.ItemFrameRenderer;
-import net.minecraft.core.Direction;
-import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import virtuoel.pehkui.util.ScaleUtils;
+
+import com.llamalad7.mixinextras.sugar.Local;
+
+import net.minecraft.client.renderer.entity.ItemFrameRenderer;
+import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import virtuoel.pehkui.util.PehkuiRenderStateExtensions;
 
 @Mixin(ItemFrameRenderer.class)
 public class ItemFrameEntityRendererMixin
 {
-	@ModifyVariable(method = "render", at = @At(value = "STORE"))
-	private Vec3 pehkui$render(Vec3 value, ItemFrame itemFrameEntity, float f, float g, PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, int i)
+	@ModifyVariable(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "STORE"))
+	private Vec3 pehkui$submit(Vec3 value, @Local(argsOnly = true) ItemFrameRenderState state)
 	{
-		final float widthScale = ScaleUtils.getBoundingBoxWidthScale(itemFrameEntity);
-		final float heightScale = ScaleUtils.getBoundingBoxHeightScale(itemFrameEntity);
+		final PehkuiRenderStateExtensions scales = (PehkuiRenderStateExtensions) state;
+		final float widthScale = scales.pehkui_getBoundingBoxWidthScale();
+		final float heightScale = scales.pehkui_getBoundingBoxHeightScale();
 		
 		if (widthScale != 1.0F || heightScale != 1.0F)
 		{
 			value = value.multiply(1.0F / widthScale, 1.0F / heightScale, 1.0F / widthScale);
 			
-			final Direction facing = itemFrameEntity.getDirection();
+			final Direction facing = state.direction;
 			
 			final double widthOffset = ((0.0625D - (0.03125D * widthScale)) - 0.03125D) / widthScale;
 			final double heightOffset = ((0.0625D - (0.03125D * heightScale)) - 0.03125D) / heightScale;

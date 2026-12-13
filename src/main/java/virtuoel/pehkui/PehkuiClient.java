@@ -30,36 +30,27 @@ public class PehkuiClient implements ClientModInitializer
 	{
 		if (ModLoaderUtils.isModLoaded("fabric-networking-api-v1"))
 		{
-			if (VersionUtils.MINOR > 20 || (VersionUtils.MINOR == 20 && VersionUtils.PATCH >= 5))
+			new Runnable()
 			{
-				new Runnable()
+				@Override
+				public void run()
 				{
-					@Override
-					public void run()
+					ClientPlayNetworking.registerGlobalReceiver(ScalePayload.ID, (payload, context) ->
 					{
-						ClientPlayNetworking.registerGlobalReceiver(ScalePayload.ID, (payload, context) ->
-						{
-							handleScalePacket(context.client(), payload);
-						});
-						
-						ClientPlayNetworking.registerGlobalReceiver(ConfigSyncPayload.ID, (payload, context) ->
-						{
-							context.client().execute(payload.action);
-						});
-						
-						ClientPlayNetworking.registerGlobalReceiver(DebugPayload.ID, (payload, context) ->
-						{
-							handleDebugPacket(context.client(), payload.type);
-						});
-					}
-				}.run();
-			}
-			else
-			{
-				ScaleRenderUtils.registerPacketHandler(Pehkui.SCALE_PACKET, PehkuiClient.class, "handleScalePacket");
-				ScaleRenderUtils.registerPacketHandler(Pehkui.CONFIG_SYNC_PACKET, PehkuiClient.class, "handleConfigSyncPacket");
-				ScaleRenderUtils.registerPacketHandler(Pehkui.DEBUG_PACKET, PehkuiClient.class, "handleDebugPacket");
-			}
+						handleScalePacket(context.client(), payload);
+					});
+					
+					ClientPlayNetworking.registerGlobalReceiver(ConfigSyncPayload.ID, (payload, context) ->
+					{
+						context.client().execute(payload.action);
+					});
+					
+					ClientPlayNetworking.registerGlobalReceiver(DebugPayload.ID, (payload, context) ->
+					{
+						handleDebugPacket(context.client(), payload.type);
+					});
+				}
+			}.run();
 		}
 		else
 		{
@@ -108,9 +99,9 @@ public class PehkuiClient implements ClientModInitializer
 			switch (type)
 			{
 				case MIXIN_AUDIT:
-					client.player.displayClientMessage(I18nUtils.translate("commands.pehkui.debug.audit.start.client", "Starting Mixin environment audit (client)..."), false);
+					client.player.sendSystemMessage(I18nUtils.translate("commands.pehkui.debug.audit.start.client", "Starting Mixin environment audit (client)..."));
 					MixinEnvironment.getCurrentEnvironment().audit();
-					client.player.displayClientMessage(I18nUtils.translate("commands.pehkui.debug.audit.end.client", "Mixin environment audit (client) complete!"), false);
+					client.player.sendSystemMessage(I18nUtils.translate("commands.pehkui.debug.audit.end.client", "Mixin environment audit (client) complete!"));
 					
 					break;
 				case GARBAGE_COLLECT:
