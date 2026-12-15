@@ -10,7 +10,7 @@ public class I18nUtils
 {
 	public static final Object[] EMPTY_VARARGS = new Object[0];
 	
-	private static final boolean RESOURCE_LOADER_LOADED = ModLoaderUtils.isModLoaded("fabric-resource-loader-v0");
+	private static final boolean RESOURCE_LOADER_LOADED = ModLoaderUtils.isModLoaded("fabric-resource-loader-v1") || ModLoaderUtils.isModLoaded("fabric-resource-loader-v0");
 	
 	public static Component translate(final String unlocalized, final String defaultLocalized)
 	{

@@ -19,6 +19,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBox;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import virtuoel.pehkui.api.ScaleType;
 import virtuoel.pehkui.api.ScaleTypes;
+import virtuoel.pehkui.util.I18nUtils;
 
 /**
  * Runs Pehkui in a real client with an integrated server: the /scale command and its arguments,
@@ -90,6 +92,8 @@ public class PehkuiClientTest implements FabricClientGameTest
 			return scale != null && scale.getChild("operation") != null && scale.getChild("get") != null;
 		});
 		check(hasScale, "client command tree has /scale with its operation argument");
+
+		check(I18nUtils.translate("commands.pehkui.scale.reset.success", "Reset scale").getContents() instanceof TranslatableContents, "command feedback uses translation keys when the Fabric resource loader is present");
 	}
 	
 	private void testCommands(ClientGameTestContext context, TestSingleplayerContext sp)

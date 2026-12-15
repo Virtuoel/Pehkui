@@ -22,10 +22,20 @@ public class CommandUtils
 {
 	public static void registerCommands()
 	{
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, dedicated) ->
+		if (ModLoaderUtils.isModLoaded("fabric-command-api-v2"))
 		{
-			registerCommands(dispatcher);
-		});
+			new Runnable()
+			{
+				@Override
+				public void run()
+				{
+					CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, dedicated) ->
+					{
+						registerCommands(dispatcher);
+					});
+				}
+			}.run();
+		}
 	}
 	
 	/**
