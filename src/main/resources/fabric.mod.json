@@ -27,7 +27,9 @@
 	"environment": "*",
 	"depends":
 	{
-		"fabricloader": ">=0.15.11",
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
 		"fabric-api-base": "*",
 		"kanos_config": ">=0.4.1"
 	},

@@ -1,60 +1,44 @@
 package virtuoel.pehkui.command.argument;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.util.Identifier;
-import virtuoel.pehkui.Pehkui;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.resources.Identifier;
 import virtuoel.pehkui.api.ScaleRegistries;
-import virtuoel.pehkui.api.ScaleType;
-import virtuoel.pehkui.util.CommandUtils;
 import virtuoel.pehkui.util.I18nUtils;
+import virtuoel.pehkui.api.ScaleType;
 
-public class ScaleTypeArgumentType implements ArgumentType<ScaleType>
+/**
+ * Builds and reads an argument for a Pehkui registry entry. See {@link ScaleRegistryArgument}.
+ */
+public final class ScaleTypeArgumentType
 {
-	private static final Collection<String> EXAMPLES = Arrays.asList("base", Pehkui.MOD_ID + ":base");
 	public static final DynamicCommandExceptionType INVALID_ENTRY_EXCEPTION = new DynamicCommandExceptionType(arg ->
 	{
 		return I18nUtils.translate("argument.pehkui.type.invalid", "Unknown scale type '%s'", arg);
 	});
 	
-	@Override
-	public ScaleType parse(StringReader stringReader) throws CommandSyntaxException
+	private ScaleTypeArgumentType()
 	{
-		final Identifier identifier = Identifier.fromCommandInput(stringReader);
-		return Optional.ofNullable(ScaleRegistries.getEntry(ScaleRegistries.SCALE_TYPES, identifier)).orElseThrow(() -> INVALID_ENTRY_EXCEPTION.create(identifier));
 	}
 	
-	@Override
-	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder)
+	public static RequiredArgumentBuilder<CommandSourceStack, Identifier> argument(final String name)
 	{
-		return CommandUtils.suggestIdentifiersIgnoringNamespace(Pehkui.MOD_ID, ScaleRegistries.SCALE_TYPES.keySet(), builder);
+		return ScaleRegistryArgument.argument(name, ScaleRegistries.SCALE_TYPES, entry -> true, INVALID_ENTRY_EXCEPTION::create);
 	}
 	
-	@Override
-	public Collection<String> getExamples()
+	public static ScaleType getScaleTypeArgument(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException
 	{
-		return EXAMPLES;
+		final Identifier id = context.getArgument(name, Identifier.class);
+		final ScaleType entry = ScaleRegistryArgument.resolve(ScaleRegistries.SCALE_TYPES, id);
+		if (entry == null)
+		{
+			throw INVALID_ENTRY_EXCEPTION.create(id);
+		}
+		return entry;
 	}
 	
-	public static ScaleTypeArgumentType scaleType()
-	{
-		return new ScaleTypeArgumentType();
-	}
-	
-	public static ScaleType getScaleTypeArgument(CommandContext<ServerCommandSource> context, String name)
-	{
-		return context.getArgument(name, ScaleType.class);
-	}
 }

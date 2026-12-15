@@ -7,7 +7,7 @@ import org.spongepowered.asm.service.MixinService;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 import virtuoel.pehkui.api.PehkuiConfig;
 import virtuoel.pehkui.api.ScaleOperations;
 import virtuoel.pehkui.api.ScaleTypes;
@@ -43,7 +43,6 @@ public class Pehkui implements ModInitializer
 	@Override
 	public void onInitialize()
 	{
-		CommandUtils.registerArgumentTypes();
 		
 		PehkuiEntitySelectorOptions.register();
 		
@@ -53,7 +52,7 @@ public class Pehkui implements ModInitializer
 		{
 			ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 			{
-				if (!server.isHost(handler.player.getGameProfile()))
+				if (!server.isSingleplayerOwner(handler.player.nameAndId()))
 				{
 					ConfigSyncUtils.syncConfigs(handler);
 				}
@@ -65,9 +64,9 @@ public class Pehkui implements ModInitializer
 			
 			if (VersionUtils.MINOR > 20 || (VersionUtils.MINOR == 20 && VersionUtils.PATCH >= 5))
 			{
-				PayloadTypeRegistry.playS2C().register(ScalePayload.ID, ScalePayload.CODEC);
-				PayloadTypeRegistry.playS2C().register(ConfigSyncPayload.ID, ConfigSyncPayload.CODEC);
-				PayloadTypeRegistry.playS2C().register(DebugPayload.ID, DebugPayload.CODEC);
+				PayloadTypeRegistry.clientboundPlay().register(ScalePayload.ID, ScalePayload.CODEC);
+				PayloadTypeRegistry.clientboundPlay().register(ConfigSyncPayload.ID, ConfigSyncPayload.CODEC);
+				PayloadTypeRegistry.clientboundPlay().register(DebugPayload.ID, DebugPayload.CODEC);
 			}
 		}
 		

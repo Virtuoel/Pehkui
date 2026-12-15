@@ -1,60 +1,44 @@
 package virtuoel.pehkui.command.argument;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.util.Identifier;
-import virtuoel.pehkui.Pehkui;
-import virtuoel.pehkui.api.ScaleModifier;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.resources.Identifier;
 import virtuoel.pehkui.api.ScaleRegistries;
-import virtuoel.pehkui.util.CommandUtils;
 import virtuoel.pehkui.util.I18nUtils;
+import virtuoel.pehkui.api.ScaleModifier;
 
-public class ScaleModifierArgumentType implements ArgumentType<ScaleModifier>
+/**
+ * Builds and reads an argument for a Pehkui registry entry. See {@link ScaleRegistryArgument}.
+ */
+public final class ScaleModifierArgumentType
 {
-	private static final Collection<String> EXAMPLES = Arrays.asList("identity", Pehkui.MOD_ID + ":identity");
 	public static final DynamicCommandExceptionType INVALID_ENTRY_EXCEPTION = new DynamicCommandExceptionType(arg ->
 	{
 		return I18nUtils.translate("argument.pehkui.modifier.invalid", "Unknown scale modifier '%s'", arg);
 	});
 	
-	@Override
-	public ScaleModifier parse(StringReader stringReader) throws CommandSyntaxException
+	private ScaleModifierArgumentType()
 	{
-		final Identifier identifier = Identifier.fromCommandInput(stringReader);
-		return Optional.ofNullable(ScaleRegistries.getEntry(ScaleRegistries.SCALE_MODIFIERS, identifier)).orElseThrow(() -> INVALID_ENTRY_EXCEPTION.create(identifier));
 	}
 	
-	@Override
-	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder)
+	public static RequiredArgumentBuilder<CommandSourceStack, Identifier> argument(final String name)
 	{
-		return CommandUtils.suggestIdentifiersIgnoringNamespace(Pehkui.MOD_ID, ScaleRegistries.SCALE_MODIFIERS.keySet(), builder);
+		return ScaleRegistryArgument.argument(name, ScaleRegistries.SCALE_MODIFIERS, entry -> true, INVALID_ENTRY_EXCEPTION::create);
 	}
 	
-	@Override
-	public Collection<String> getExamples()
+	public static ScaleModifier getScaleModifierArgument(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException
 	{
-		return EXAMPLES;
+		final Identifier id = context.getArgument(name, Identifier.class);
+		final ScaleModifier entry = ScaleRegistryArgument.resolve(ScaleRegistries.SCALE_MODIFIERS, id);
+		if (entry == null)
+		{
+			throw INVALID_ENTRY_EXCEPTION.create(id);
+		}
+		return entry;
 	}
 	
-	public static ScaleModifierArgumentType scaleModifier()
-	{
-		return new ScaleModifierArgumentType();
-	}
-	
-	public static ScaleModifier getScaleModifierArgument(CommandContext<ServerCommandSource> context, String name)
-	{
-		return context.getArgument(name, ScaleModifier.class);
-	}
 }

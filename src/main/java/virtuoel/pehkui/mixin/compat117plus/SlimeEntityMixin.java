@@ -2,35 +2,25 @@ package virtuoel.pehkui.mixin.compat117plus;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import virtuoel.pehkui.util.ScaleUtils;
 
-@Mixin(SlimeEntity.class)
+/**
+ * Slimes, magma cubes and sulfur cubes split through {@link AbstractCubeMob}. The smaller cubes are created with
+ * {@code convertTo}, which already copies the scale, so this only scales their spawn height offset.
+ */
+@Mixin(AbstractCubeMob.class)
 public class SlimeEntityMixin
 {
-	@ModifyArg(method = "remove(Lnet/minecraft/entity/Entity$RemovalReason;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;spawnEntity(Lnet/minecraft/entity/Entity;)Z"))
-	private Entity pehkui$remove$spawnEntity(Entity entity)
-	{
-		ScaleUtils.loadScale(entity, (Entity) (Object) this);
-		
-		return entity;
-	}
-	
-	@ModifyExpressionValue(method = "remove(Lnet/minecraft/entity/Entity$RemovalReason;)V", at = @At(value = "CONSTANT", args = "doubleValue=0.5D"))
-	private double pehkui$remove$verticalOffset(double value)
+	@ModifyExpressionValue(method = "setUpSplitCube", at = @At(value = "CONSTANT", args = "doubleValue=0.5D"))
+	private double pehkui$setUpSplitCube$verticalOffset(double value)
 	{
 		final float scale = ScaleUtils.getBoundingBoxHeightScale((Entity) (Object) this);
 		
-		if (scale != 1.0F)
-		{
-			return value * scale;
-		}
-		
-		return value;
+		return scale != 1.0F ? value * scale : value;
 	}
 }

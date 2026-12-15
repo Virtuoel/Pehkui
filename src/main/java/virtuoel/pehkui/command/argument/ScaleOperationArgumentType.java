@@ -1,90 +1,38 @@
 package virtuoel.pehkui.command.argument;
 
-import java.util.Collection;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.DoubleBinaryOperator;
-import java.util.stream.Collectors;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
-import net.minecraft.command.CommandSource;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.util.Identifier;
-import virtuoel.pehkui.Pehkui;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.resources.Identifier;
 import virtuoel.pehkui.api.ScaleOperations;
 import virtuoel.pehkui.api.ScaleRegistries;
 import virtuoel.pehkui.mixin.OperationArgumentTypeAccessor;
-import virtuoel.pehkui.util.ReflectionUtils;
 
-public class ScaleOperationArgumentType implements ArgumentType<ScaleOperationArgumentType.Operation>
+/**
+ * Builds and reads an argument for a scale operation. See {@link ScaleRegistryArgument}.
+ */
+public final class ScaleOperationArgumentType
 {
-	private static final Collection<String> EXAMPLES = ScaleRegistries.SCALE_OPERATIONS.keySet().stream().map(Identifier::toString).collect(Collectors.toList());
 	private static final SimpleCommandExceptionType INVALID_OPERATION = OperationArgumentTypeAccessor.getInvalidOperationException();
 	private static final SimpleCommandExceptionType DIVISION_ZERO_EXCEPTION = OperationArgumentTypeAccessor.getDivisionZeroException();
 	
-	public static ScaleOperationArgumentType operation()
+	private ScaleOperationArgumentType()
 	{
-		return new ScaleOperationArgumentType();
 	}
 	
-	public static Operation getOperation(CommandContext<ServerCommandSource> commandContext, String string) throws CommandSyntaxException
+	public static RequiredArgumentBuilder<CommandSourceStack, Identifier> argument(final String name)
 	{
-		return commandContext.getArgument(string, ScaleOperationArgumentType.Operation.class);
+		return ScaleRegistryArgument.argument(name, ScaleRegistries.SCALE_OPERATIONS, entry -> entry != ScaleOperations.NOOP, id -> INVALID_OPERATION.create());
 	}
 	
-	@Override
-	public Operation parse(StringReader stringReader) throws CommandSyntaxException
+	public static Operation getOperation(CommandContext<CommandSourceStack> commandContext, String name) throws CommandSyntaxException
 	{
-		if (!stringReader.canRead())
-		{
-			throw INVALID_OPERATION.create();
-		}
-		else
-		{
-			int i = stringReader.getCursor();
-			
-			while (stringReader.canRead() && stringReader.peek() != ' ')
-			{
-				stringReader.skip();
-			}
-			
-			return getOperator(stringReader.getString().substring(i, stringReader.getCursor()));
-		}
-	}
-	
-	@Override
-	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder)
-	{
-		return CommandSource.suggestMatching(
-			ScaleRegistries.SCALE_OPERATIONS.keySet().stream().filter(id ->
-			{
-				return !id.equals(ScaleRegistries.getDefaultId(ScaleRegistries.SCALE_OPERATIONS));
-			})
-			.map(id ->
-			{
-				return id.getNamespace().equals(Pehkui.MOD_ID) ? id.getPath() : id.toString();
-			}),
-			builder);
-	}
-	
-	@Override
-	public Collection<String> getExamples()
-	{
-		return EXAMPLES;
-	}
-	
-	private static Operation getOperator(String string) throws CommandSyntaxException
-	{
-		final DoubleBinaryOperator entry = ScaleRegistries.getEntry(
-			ScaleRegistries.SCALE_OPERATIONS,
-			string.contains(":") ? ReflectionUtils.constructIdentifier(string) : Pehkui.id(string)
-		);
+		final DoubleBinaryOperator entry = ScaleRegistryArgument.resolve(ScaleRegistries.SCALE_OPERATIONS, commandContext.getArgument(name, Identifier.class));
 		
 		if (entry == null || entry == ScaleOperations.NOOP)
 		{

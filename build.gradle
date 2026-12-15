@@ -1,8 +1,7 @@
 plugins {
-	id "fabric-loom" version "1.6.+"
+	id "net.fabricmc.fabric-loom" version "${loom_version}"
 	id "eclipse"
 	id "maven-publish"
-	id "com.github.johnrengelman.shadow" version "8.1.1" apply false
 	id "com.github.breadmoirai.github-release" version "2.5.2"
 	id "org.ajoberstar.grgit.service" version "5.2.2"
 	id "io.github.CDAGaming.cursegradle" version "1.6.1"
@@ -20,23 +19,11 @@ repositories {
 		url = "https://maven.terraformersmc.com/"
 	}
 	maven {
-		name = "NeoForge"
-		url = "https://maven.neoforged.net/releases/"
-	}
-	maven {
-		name = "CurseForge"
-		url = "https://minecraft.curseforge.com/api/maven"
-	}
-	maven {
 		name = "JitPack"
 		url = "https://jitpack.io"
 		content {
 			includeGroup "com.github.Virtuoel"
 		}
-	}
-	maven {
-		name = "GitHub"
-		url = "https://maven.pkg.github.com"
 	}
 }
 
@@ -48,65 +35,6 @@ group = project.maven_group
 base.archivesName = project.archives_base_name
 version = project.mod_version + "+" + (ENV.BUILD_NUMBER ? "build.${ENV.BUILD_NUMBER}-" : "") + (project.hasProperty("metadata_minecraft_versions") ? project.metadata_minecraft_versions : project.minecraft_version)
 
-def minecraftVersionNumber = VersionNumber.parse(minecraft_version)
-if(minecraftVersionNumber.getMajor() == 0 && project.hasProperty("metadata_minecraft_versions")) {
-	if(metadata_minecraft_versions.contains("-")) {
-		minecraftVersionNumber = VersionNumber.parse(metadata_minecraft_versions.split("-")[1])
-	}
-	else {
-		minecraftVersionNumber = VersionNumber.parse(metadata_minecraft_versions)
-	}
-}
-
-if(project.hasProperty("neoforge_version") && !project.hasProperty("forge_version")) {
-	version += "-neoforge"
-}
-else if(project.hasProperty("forge_version")) {
-	version += "-forge"
-	
-	loom {
-		forge {
-			mixinConfig "${archives_base_name.replaceAll(/([a-z])([A-Z])/, /$1_$2/).replaceAll(/([A-Z])([A-Z][a-z])/, /$1_$2/).toLowerCase()}.mixins.json"
-		}
-	}
-	
-	if(project.hasProperty("mixin_extras_version")) {
-		def minor = minecraftVersionNumber.getMinor()
-		if(minor < 18) {
-			apply plugin: "com.github.johnrengelman.shadow"
-			
-			configurations {
-				implementation.extendsFrom shadow
-			}
-			
-			shadowJar {
-				configurations = [ project.configurations.shadow ]
-				relocate("com.llamalad7.mixinextras", "${project.group}.mixinextras")
-				mergeServiceFiles()
-				from "LICENSE"
-			}
-			
-			remapJar {
-				input.set shadowJar.archiveFile
-				dependsOn shadowJar
-			}
-		}
-	}
-}
-
-loom {
-	def access_widener_file = file("src/main/resources/${archives_base_name.replaceAll(/([a-z])([A-Z])/, /$1_$2/).replaceAll(/([A-Z])([A-Z][a-z])/, /$1_$2/).toLowerCase()}.accesswidener")
-	if(access_widener_file.exists()) {
-		accessWidenerPath = access_widener_file
-	}
-	if(!project.hasProperty("neoforge_version") || project.hasProperty("forge_version")) {
-		mixin.defaultRefmapName = "${archives_base_name}-refmap.json"
-	}
-	if(!project.hasProperty("neoforge_version") && !project.hasProperty("forge_version")) {
-		mixin.useLegacyMixinAp = false
-	}
-}
-
 if(project.hasProperty("loader_version")) {
 	ext.fabric_loader_version = project.loader_version
 }
@@ -115,98 +43,71 @@ if(project.hasProperty("fabric_version")) {
 	ext.fabric_api_version = project.fabric_version
 }
 
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "pehkui-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraft_version}"
 	
-	def minor = minecraftVersionNumber.getMinor()
-	def patch = minecraftVersionNumber.getMicro()
+	implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
 	
-	if(project.yarn_mappings.contains(", ") || (project.hasProperty("neoforge_version") && (minor > 20 || (minor == 20 && patch >= 5)))) {
-		mappings loom.layered {
-			project.yarn_mappings.split(", ").each { String mapping ->
-				mappings "net.fabricmc:yarn:${mapping}:v2"
-			}
-			if(project.hasProperty("neoforge_version") && (minor > 20 || (minor == 20 && patch >= 5))) {
-				mappings "dev.architectury:yarn-mappings-patch-neoforge:1.20.5+build.3"
-			}
-		}
-	}
-	else {
-		mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
+	def excludeLoader = { exclude group: "net.fabricmc", module: "fabric-loader" }
+	def excludeFabric = {
+		exclude group: "net.fabricmc", module: "fabric-loader"
+		exclude group: "net.fabricmc.fabric-api"
 	}
 	
-	if(project.hasProperty("neoforge_version") && !project.hasProperty("forge_version")) {
-		neoForge "net.neoforged:neoforge:${neoforge_version}"
+	if(project.hasProperty("fabric_api_version")) {
+		if(!project.hasProperty("fabric_modules") && !project.hasProperty("api_fabric_modules") && !project.hasProperty("impl_fabric_modules")) {
+			compileOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}", excludeLoader
+			localRuntime "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}", excludeLoader
+		}
+		
+		if(project.hasProperty("fabric_modules")) {
+			project.fabric_modules.split(", ").each { String module ->
+				compileOnly fabricApi.module(module, project.fabric_api_version), excludeLoader
+				localRuntime fabricApi.module(module, project.fabric_api_version), excludeLoader
+			}
+		}
+		
+		if(project.hasProperty("api_fabric_modules")) {
+			project.api_fabric_modules.split(", ").each { String module ->
+				api fabricApi.module(module, project.fabric_api_version), excludeLoader
+			}
+		}
+		
+		if(project.hasProperty("impl_fabric_modules")) {
+			project.impl_fabric_modules.split(", ").each { String module ->
+				implementation fabricApi.module(module, project.fabric_api_version), excludeLoader
+			}
+		}
+		
+		if(project.hasProperty("included_fabric_modules")) {
+			project.included_fabric_modules.split(", ").each { String module ->
+				include fabricApi.module(module, project.fabric_api_version)
+			}
+		}
 	}
-	else if(project.hasProperty("forge_version")) {
-		if(project.hasProperty("neoforge_version")) {
-			forge "net.neoforged:forge:${neoforge_version}"
-		}
-		else {
-			forge "net.minecraftforge:forge:${forge_version}"
-		}
-		
-		if(project.hasProperty("mixin_extras_version")) {
-			if(minor >= 18) {
-				compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
-				implementation(include("io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"))
-			}
-			else {
-				shadow(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
-				forgeRuntimeLibrary("io.github.llamalad7:mixinextras-common:${mixin_extras_version}")
-			}
-		}
+	
+	if(project.hasProperty("fabric_api_version")) {
+		// The client game test API is a separate module, so the test source set runs against all of Fabric API
+		gametestImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}", excludeLoader
 	}
-	else if(project.hasProperty("fabric_loader_version")) {
-		modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-		
-		def excludeLoader = { exclude group: "net.fabricmc", module: "fabric-loader" }
-		def excludeApi = { exclude group: "net.fabricmc.fabric-api" }
-		def excludeFabric = {
-			exclude group: "net.fabricmc", module: "fabric-loader"
-			exclude group: "net.fabricmc.fabric-api"
-		}
-		
-		if(project.hasProperty("fabric_api_version")) {
-			if(!project.hasProperty("fabric_modules") && !project.hasProperty("api_fabric_modules") && !project.hasProperty("impl_fabric_modules")) {
-				modCompileOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}", excludeLoader
-				modLocalRuntime "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}", excludeLoader
-			}
-			
-			if(project.hasProperty("fabric_modules")) {
-				project.fabric_modules.split(", ").each { String module ->
-					modCompileOnly fabricApi.module(module, project.fabric_api_version), excludeLoader
-					modLocalRuntime fabricApi.module(module, project.fabric_api_version), excludeLoader
-				}
-			}
-			
-			if(project.hasProperty("api_fabric_modules")) {
-				project.api_fabric_modules.split(", ").each { String module ->
-					modApi fabricApi.module(module, project.fabric_api_version), excludeLoader
-				}
-			}
-			
-			if(project.hasProperty("impl_fabric_modules")) {
-				project.impl_fabric_modules.split(", ").each { String module ->
-					modImplementation fabricApi.module(module, project.fabric_api_version), excludeLoader
-				}
-			}
-			
-			if(project.hasProperty("included_fabric_modules")) {
-				project.included_fabric_modules.split(", ").each { String module ->
-					include fabricApi.module(module, project.fabric_api_version)
-				}
-			}
-		}
-		
-		if(project.hasProperty("modmenu_version")) {
-			modCompileOnly "com.terraformersmc:modmenu:${modmenu_version}", excludeFabric
-			modLocalRuntime "com.terraformersmc:modmenu:${modmenu_version}", excludeFabric
-		}
-		
-		if(project.hasProperty("kanos_config_tag")) {
-			include modApi("com.github.Virtuoel:KanosConfig:${kanos_config_tag}", excludeFabric)
-		}
+	
+	if(project.hasProperty("modmenu_version")) {
+		compileOnly "com.terraformersmc:modmenu:${modmenu_version}", excludeFabric
+		localRuntime "com.terraformersmc:modmenu:${modmenu_version}", excludeFabric
+	}
+	
+	if(project.hasProperty("kanos_config_tag")) {
+		include api("com.github.Virtuoel:KanosConfig:${kanos_config_tag}", excludeFabric)
 	}
 }
 
@@ -216,51 +117,27 @@ processResources {
 	filesMatching("*.mod.json") {
 		expand "version": project.version
 	}
-	
-	filesMatching("META-INF/*mods.toml") {
-		expand "file": [ jarVersion: project.version ]
-	}
 }
 
-def proj = project
 eclipse {
 	project {
 		name = archives_base_name
 		buildCommand "org.eclipse.buildship.core.gradleprojectbuilder"
 		natures "org.eclipse.buildship.core.gradleprojectnature"
 	}
-	if(!proj.hasProperty("neoforge_version") && !proj.hasProperty("forge_version")) {
-		jdt {
-			javaRuntimeName = "JavaSE-21"
-		}
-	}
-	else {
-		def minor = minecraftVersionNumber.getMinor()
-		def patch = minecraftVersionNumber.getMicro()
-		jdt {
-			javaRuntimeName = "JavaSE-${minor > 20 || (minor == 20 && patch >= 5) ? 21 : minor >= 18 ? 17 : minor >= 17 ? 16 : 1.8}"
-		}
+	
+	jdt {
+		javaRuntimeName = "JavaSE-25"
 	}
 }
 
-tasks.withType(JavaCompile) {
+tasks.withType(JavaCompile).configureEach {
 	options.encoding = "UTF-8"
 	options.compilerArgs += [ "-Xmaxwarns", "0" ]
-	
-	javaCompiler = javaToolchains.compilerFor {
-		if(!proj.hasProperty("neoforge_version") && !proj.hasProperty("forge_version")) {
-			languageVersion = JavaLanguageVersion.of(21)
-		}
-		else {
-			def minor = minecraftVersionNumber.getMinor()
-			def patch = minecraftVersionNumber.getMicro()
-			languageVersion = JavaLanguageVersion.of(minor > 20 || (minor == 20 && patch >= 5) ? 21 : minor >= 18 ? 17 : minor >= 17 ? 16 : 8)
-		}
-		vendor = JvmVendorSpec.ADOPTIUM
-	}
+	options.release = 25
 }
 
-tasks.withType(AbstractArchiveTask) {
+tasks.withType(AbstractArchiveTask).configureEach {
 	preserveFileTimestamps = false
 	reproducibleFileOrder = true
 }
@@ -268,34 +145,8 @@ tasks.withType(AbstractArchiveTask) {
 java {
 	withSourcesJar()
 	
-	if(!proj.hasProperty("neoforge_version") && !proj.hasProperty("forge_version")) {
-		sourceCompatibility = JavaVersion.VERSION_1_8
-		targetCompatibility = JavaVersion.VERSION_1_8
-	}
-	else {
-		def minor = minecraftVersionNumber.getMinor()
-		def patch = minecraftVersionNumber.getMicro()
-		if(minor > 20 || (minor == 20 && patch >= 5)) {
-			sourceCompatibility = JavaVersion.VERSION_21
-			targetCompatibility = JavaVersion.VERSION_21
-		}
-		else if(minor >= 18) {
-			sourceCompatibility = JavaVersion.VERSION_17
-			targetCompatibility = JavaVersion.VERSION_17
-		}
-		else if(minor >= 17) {
-			sourceCompatibility = JavaVersion.VERSION_16
-			targetCompatibility = JavaVersion.VERSION_16
-		}
-		else {
-			sourceCompatibility = JavaVersion.VERSION_1_8
-			targetCompatibility = JavaVersion.VERSION_1_8
-		}
-	}
-	
-	toolchain {
-		vendor = JvmVendorSpec.ADOPTIUM
-	}
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
@@ -304,21 +155,6 @@ jar {
 
 tasks.named("sourcesJar") {
 	exclude "*.mod.json"
-	exclude "META-INF/*mods.toml"
-}
-
-tasks.named({ it in [ "runClient", "runServer" ] }).configureEach {
-	javaLauncher = javaToolchains.launcherFor {
-		if(!proj.hasProperty("neoforge_version") && !proj.hasProperty("forge_version")) {
-			languageVersion = JavaLanguageVersion.of(21)
-		}
-		else {
-			def minor = minecraftVersionNumber.getMinor()
-			def patch = minecraftVersionNumber.getMicro()
-			languageVersion = JavaLanguageVersion.of(minor > 20 || (minor == 20 && patch >= 5) ? 21 : minor >= 18 ? 17 : minor >= 17 ? 16 : 8)
-		}
-		vendor = JvmVendorSpec.ADOPTIUM
-	}
 }
 
 publishing {
@@ -330,10 +166,10 @@ publishing {
 	
 	repositories {
 		mavenLocal()
+		
 		if(project.hasProperty("maven_repo") && project.hasProperty("maven_username") && project.hasProperty("maven_password")) {
 			maven {
 				url = project.maven_repo
-				
 				credentials {
 					username project.maven_username
 					password project.maven_password
@@ -367,19 +203,9 @@ String generateHtmlChangelog() {
 	changelog_text += "<p>Last successfully tested on:</p>\n"
 	changelog_text += "<p>Minecraft version <code>${minecraft_version}</code></p>\n"
 	
-	if(project.hasProperty("neoforge_version")) {
-		changelog_text += "<p>NeoForge <code>${neoforge_version}</code></p>\n"
-	}
-	
-	if(project.hasProperty("forge_version")) {
-		changelog_text += "<p>Forge <code>${forge_version}</code></p>\n"
-	}
-	
 	if(project.hasProperty("fabric_loader_version")) {
 		changelog_text += "<p>Fabric Loader <code>${fabric_loader_version}</code></p>\n"
 	}
-	
-	changelog_text += "<p>Yarn mappings <code>${yarn_mappings}</code></p>\n"
 	
 	if(project.hasProperty("changelog_fabric_api_version")) {
 		changelog_text += "<p><a href=\"https://www.curseforge.com/minecraft/mc-mods/fabric-api/files/all\" rel=\"nofollow\">Fabric API <code>${changelog_fabric_api_version}</code></a></p>\n"
@@ -408,19 +234,9 @@ String generateMarkdownChangelog() {
 	changelog_text += "Last successfully tested on:  \n"
 	changelog_text += "Minecraft version " + '`' + "${minecraft_version}" + '`' + "  \n"
 	
-	if(project.hasProperty("neoforge_version")) {
-		changelog_text += "NeoForge " + '`' + "${neoforge_version}" + '`' + "  \n"
-	}
-	
-	if(project.hasProperty("forge_version")) {
-		changelog_text += "Forge " + '`' + "${forge_version}" + '`' + "  \n"
-	}
-	
 	if(project.hasProperty("fabric_loader_version")) {
 		changelog_text += "Fabric Loader " + '`' + "${fabric_loader_version}" + '`' + "  \n"
 	}
-	
-	changelog_text += "Yarn mappings " + '`' + "${yarn_mappings}" + '`' + "  \n"
 	
 	if(project.hasProperty("changelog_fabric_api_version")) {
 		changelog_text += "[Fabric API " + '`' + "${changelog_fabric_api_version}" + '`' + "](https://modrinth.com/mod/fabric-api/versions)  \n"
@@ -440,16 +256,7 @@ githubRelease {
 		repo = project.github_repository
 	}
 	
-	if(project.hasProperty("forge_version")) {
-		tagName = "${project.mod_version}-${project.minecraft_version}-forge"
-	}
-	else if(project.hasProperty("neoforge_version")) {
-		tagName = "${project.mod_version}-${project.minecraft_version}-neoforge"
-	}
-	
-	if(project.hasProperty("fabric_loader_version")) {
-		tagName = project.mod_version
-	}
+	tagName = project.mod_version
 	
 	targetCommitish = grgitService.service.get().grgit.branch.current().name
 	
@@ -459,13 +266,12 @@ githubRelease {
 	
 	releaseName = project.version
 	
-	releaseAssets = files("${project.buildDir}/libs/${base.archivesName.get()}-${version}.jar", "${project.buildDir}/libs/${base.archivesName.get()}-${version}-sources.jar").files
+	releaseAssets = files(tasks.named("jar").flatMap { it.archiveFile }, tasks.named("sourcesJar").flatMap { it.archiveFile })
 }
 
 tasks.named("githubRelease") {
-	dependsOn remapJar
+	dependsOn jar
 	dependsOn sourcesJar
-	dependsOn remapSourcesJar
 }
 
 curseforge {
@@ -497,14 +303,7 @@ curseforge {
 				}
 			}
 			
-			if(project.hasProperty("forge_version")) {
-				display_name_prefix += "[Forge] "
-			}
-			else if(project.hasProperty("neoforge_version")) {
-				display_name_prefix += "[NeoForge] "
-			}
-			
-			mainArtifact(remapJar) {
+			mainArtifact(jar) {
 				it.displayName = "${display_name_prefix}${archives_base_name} ${project.mod_version}"
 				
 				if(project.hasProperty("curseforge_required_dep_slugs") || project.hasProperty("curseforge_embedded_lib_slugs") || project.hasProperty("curseforge_optional_dep_slugs") || project.hasProperty("curseforge_compatible_tool_slugs") || project.hasProperty("curseforge_incompatible_slugs")) {
@@ -558,8 +357,8 @@ curseforge {
 if(project.hasProperty("curseforge_id")) {
 	afterEvaluate {
 		tasks.named("curseforge${project.curseforge_id}") {
-			dependsOn remapJar
-			dependsOn remapSourcesJar
+			dependsOn jar
+			dependsOn sourcesJar
 		}
 	}
 }
@@ -612,11 +411,11 @@ modrinth {
 		
 		changelog = generateMarkdownChangelog()
 		
-		uploadFile = remapJar
+		uploadFile = jar
 	}
 }
 
 tasks.named("modrinth") {
-	dependsOn remapJar
-	dependsOn remapSourcesJar
+	dependsOn jar
+	dependsOn sourcesJar
 }

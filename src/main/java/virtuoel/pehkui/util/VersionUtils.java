@@ -83,9 +83,23 @@ public class VersionUtils
 	
 	@Nullable
 	public static final SemanticVersion MINECRAFT_VERSION = lookupMinecraftVersion();
-	public static final int MAJOR = getVersionComponent(0);
-	public static final int MINOR = getVersionComponent(1);
-	public static final int PATCH = getVersionComponent(2);
+	/**
+	 * Real version components, e.g. 26, 4 and 0 for Minecraft 26.4.
+	 */
+	public static final int RELEASE_YEAR = getVersionComponent(0);
+	public static final int RELEASE_DROP = getVersionComponent(1);
+	public static final int RELEASE_PATCH = getVersionComponent(2);
+	
+	/**
+	 * Legacy "1.MINOR.PATCH" components used by version checks and compat mixin names.
+	 * Year-based versions (26.1 and later) count as newer than every 1.x release,
+	 * so MAJOR is 1, MINOR is {@link #YEAR_BASED_MINOR} and PATCH is 0.
+	 */
+	public static final int YEAR_BASED_MINOR = 99;
+	public static final boolean YEAR_BASED = RELEASE_YEAR > 1;
+	public static final int MAJOR = YEAR_BASED ? 1 : RELEASE_YEAR;
+	public static final int MINOR = YEAR_BASED ? YEAR_BASED_MINOR : RELEASE_DROP;
+	public static final int PATCH = YEAR_BASED ? 0 : RELEASE_PATCH;
 	
 	private static SemanticVersion lookupMinecraftVersion()
 	{
