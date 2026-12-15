@@ -22,11 +22,10 @@ import virtuoel.pehkui.util.ScaleUtils;
 @Mixin(EntityRenderer.class)
 public class EntityRendererMixin<T extends Entity, S extends EntityRenderState>
 {
-	@Inject(method = "createRenderState(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;", at = @At("RETURN"))
-	private void pehkui$createRenderState(T entity, float tickDelta, CallbackInfoReturnable<S> info)
+	// Before finalizeRenderState, so that the shadow it extracts already sees the scales
+	@Inject(method = "createRenderState(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;finalizeRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;)V"))
+	private void pehkui$createRenderState(T entity, float tickDelta, CallbackInfoReturnable<S> info, @Local S state)
 	{
-		final S state = info.getReturnValue();
-		
 		final float widthScale = ScaleUtils.getModelWidthScale(entity, tickDelta);
 		final float heightScale = ScaleUtils.getModelHeightScale(entity, tickDelta);
 		

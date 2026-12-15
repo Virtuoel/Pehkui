@@ -158,18 +158,34 @@ public class PehkuiClientTest implements FabricClientGameTest
 		check(loaded[1] == 2.0F, "a pig loaded from the saved data keeps base scale 2");
 	}
 	
+	/**
+	 * Builds a fresh render state for the test pig, the way the level renderer does each frame, and reads its shadow radius.
+	 */
+	private static float pigShadowRadius(ClientGameTestContext context)
+	{
+		return context.computeOnClient(mc ->
+		{
+			final Pig pig = mc.level.getEntitiesOfClass(Pig.class, mc.player.getBoundingBox().inflate(32.0D)).getFirst();
+			return mc.getEntityRenderDispatcher().getRenderer(pig).createRenderState(pig, 1.0F).shadowRadius;
+		});
+	}
+	
 	private void testEntityRendering(ClientGameTestContext context, TestSingleplayerContext sp)
 	{
 		context.runOnClient(mc -> mc.gui.hud.toggle());
 		context.waitTicks(5);
 		final int large = count(context.takeScreenshot("pehkui-pig-scale-2"), PIG_PINK);
+		final float largeShadow = pigShadowRadius(context);
 		
 		sp.getServer().runCommand("scale set pehkui:base 1 " + PIG);
 		context.waitTicks(30);
 		final int normal = count(context.takeScreenshot("pehkui-pig-scale-1"), PIG_PINK);
+		final float normalShadow = pigShadowRadius(context);
 		System.out.println("[pehkui-test] pink pixels at scale 1: " + normal + ", at scale 2: " + large);
 		check(normal > 500, "pig is visible at scale 1");
 		check(large > normal * 2.5F, "pig model is drawn larger at scale 2");
+		System.out.println("[pehkui-test] pig shadow radius at scale 1: " + normalShadow + ", at scale 2: " + largeShadow);
+		check(normalShadow > 0.0F && Math.abs(largeShadow - normalShadow * 2.0F) < 0.01F, "pig shadow radius doubles at scale 2");
 		
 		sp.getServer().runCommand("scale set pehkui:base 0.5 @p");
 		sp.getServer().runCommand("scale set pehkui:base 3 " + PIG);

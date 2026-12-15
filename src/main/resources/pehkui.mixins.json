@@ -110,7 +110,7 @@
 		"client.compat115plus.AvatarRendererMixin",
 		"client.compat115plus.EntityRenderDispatcherMixin",
 		"client.compat115plus.ItemFrameEntityRendererMixin",
-				"client.compat115plus.WorldRendererMixin",
+		"client.compat115plus.WorldRendererMixin",
 		"client.compat117plus.ClientPlayNetworkHandlerMixin",
 		"client.compat1182plus.ClientPlayerEntityMixin",
 		"client.compat1193plus.CameraMixin",
